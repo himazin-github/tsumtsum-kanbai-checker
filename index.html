@@ -793,6 +793,13 @@ function renderNav(){
   state.boxes.forEach(function(box){navButton(box,false);});
 }
 
+/* 追加したBOX（初期BOX以外）を削除します。最後の1つを消した場合は「全ツム」に戻ります */
+function deleteBox(box){
+  state.boxes=state.boxes.filter(function(b){return b.id!==box.id;});
+  currentBoxId=state.boxes.length?state.boxes[0].id:ALL_TSUM_ID;
+  render(); toast(box.name+"を削除しました");
+}
+
 function renderThumb(box){
   var wrap=$("boxThumb"); wrap.innerHTML="";
   if(box.thumb){
@@ -842,6 +849,17 @@ function renderSummary(){
   editBtn.textContent="編集します"; editBtn.style.marginLeft="6px";
   editBtn.addEventListener("click",function(){openBoxDialog(box,null);});
   act.appendChild(editBtn);
+  /* 追加したBOXは、編集画面を開かなくてもここから削除できます（誤操作防止に2回押しです） */
+  if(!box.builtin){
+    var delBtn=document.createElement("button"); delBtn.type="button"; delBtn.className="btn small danger";
+    delBtn.textContent="このBOXを削除します"; delBtn.style.marginLeft="6px";
+    delBtn.setAttribute("aria-label",box.name+"を削除します");
+    delBtn.addEventListener("click",function(){
+      if(this.textContent!=="本当に削除しますか？"){this.textContent="本当に削除しますか？";return;}
+      deleteBox(box);
+    });
+    act.appendChild(delBtn);
+  }
   }
   if(isPickup(box)){
     $("remainLabel").textContent="全部引く費用（"+cur+"）";
@@ -1292,9 +1310,8 @@ $("addTsumBtn").addEventListener("click",function(){
 $("deleteBoxBtn").addEventListener("click",function(){
   if(!editingBox)return;
   if(this.textContent!=="本当に削除しますか？"){this.textContent="本当に削除しますか？";return;}
-  state.boxes=state.boxes.filter(function(b){return b.id!==editingBox.id;});
-  currentBoxId=state.boxes[0].id;
-  $("boxDialog").close(); render(); toast("BOXを削除しました");
+  var target=editingBox;
+  $("boxDialog").close(); deleteBox(target);
 });
 $("boxForm").addEventListener("submit",function(ev){
   ev.preventDefault();
