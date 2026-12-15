@@ -29,7 +29,7 @@
   button{cursor:pointer}
   button,input,select{min-height:2.25rem}
   a{color:var(--blue)}
-  .layout{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100dvh}
+  .layout{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100dvh}
   /* mobile top bar + drawer (hidden on desktop) */
   .mobilebar{display:none}
   .drawer-scrim{display:none}
@@ -42,11 +42,12 @@
   aside h2{font-size:.78rem;letter-spacing:.08em;color:var(--sub);margin:14px 8px 4px;font-weight:700}
   aside h2:first-child{margin-top:0}
   .boxnav{display:flex;flex-direction:column;gap:2px}
-  .boxnav button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:none;border:0;border-radius:9px;padding:9px 10px;font-size:.95rem;width:100%}
+  .boxnav button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 8px;text-align:left;background:none;border:0;border-radius:9px;padding:9px 10px;font-size:.95rem;width:100%}
   .boxnav button:hover{background:var(--panel)}
   .boxnav button[aria-current="true"]{background:var(--blue-soft);color:var(--blue)}
-  .boxnav .cnt{font-size:.78rem;color:var(--sub);flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right;line-height:1.35;white-space:nowrap}
-  .boxnav .navname{flex:1;min-width:0}
+  .boxnav .cnt{font-size:.78rem;color:var(--sub);flex:none;margin-left:auto;text-align:right;white-space:nowrap}
+  /* BOX名が1文字ずつ縦に折り返さないよう、名前の幅を確保し、入りきらない場合は入手数を次の行へ回します */
+  .boxnav .navname{flex:1 1 auto;min-width:min(7em,100%);word-break:keep-all;overflow-wrap:anywhere}
   .boxnav .navthumb{width:28px;height:28px;border-radius:8px;object-fit:cover;flex:none}
   .boxnav button[aria-current="true"] .cnt{color:var(--blue)}
   .boxnav button.all-nav{font-weight:700;margin-bottom:8px;border-bottom:1px solid var(--line);border-radius:9px 9px 0 0;padding-bottom:13px}
@@ -780,14 +781,10 @@ function renderNav(){
       b.appendChild(im);
     }
     var nm=document.createElement("span"); nm.className="navname"; nm.textContent=box.name;
-    /* 右側の数字は「体数」ではなく種類数です。入手済み種類数とスキル6済み種類数を
-       何の数か分かるようラベル付きで2行表示します */
+    /* 左メニューには入手済み種類数だけを表示します。
+       スキル6済みの種類数は、メイン画面の集計カードに表示します */
     var ct=document.createElement("span"); ct.className="cnt";
-    var ctOwned=document.createElement("span");
-    ctOwned.textContent="入手 "+(s.count-s.unowned)+"/"+s.count+"種類";
-    var ctMax=document.createElement("span");
-    ctMax.textContent=(isAllNav?"スキルMAX済み ":"スキル6済み ")+s.maxed+"/"+s.count+"種類";
-    ct.appendChild(ctOwned); ct.appendChild(ctMax);
+    ct.textContent="入手 "+(s.count-s.unowned)+"/"+s.count+"種類";
     b.appendChild(nm); b.appendChild(ct);
     b.addEventListener("click",function(){currentBoxId=box.id;render();closeDrawer();window.scrollTo(0,0);});
     nav.appendChild(b);
@@ -835,8 +832,9 @@ function renderSummary(){
   var box=currentBox(),s=boxStats(box),cur=currencyName(box.currency);
   $("boxTitle").textContent=box.name;
   $("mobileBoxName").textContent=box.name;
-  $("mobileBoxCount").textContent=(isAll(box)?"MAX済み ":"スキル6済み ")+s.maxed+"/"+s.count+"種類";
-  $("maxedLabel").textContent=isAll(box)?"スキルMAX済み":"スキル6済み";
+  $("mobileBoxCount").textContent="スキル6済み "+s.maxed+"/"+s.count+"種類";
+  /* スキル6済みの種類数は集計カード（右端）に表示し、表記は「スキル6済み」で統一します */
+  $("maxedLabel").textContent="スキル6済み";
   Array.prototype.forEach.call(document.querySelectorAll("#filterSeg button"),function(b){
     var f=b.getAttribute("data-filter");
     if(f==="notmax")b.textContent=isAll(box)?"未MAX":"未スキル6";
