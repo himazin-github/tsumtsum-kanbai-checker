@@ -24,7 +24,7 @@
   ],
   "lang": "ja",
   "name": "ツムツム完売チェッカー",
-  "orientation": "portrait",
+  "orientation": "any",
   "scope": "./",
   "short_name": "完売チェッカー",
   "start_url": "./",

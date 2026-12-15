@@ -1,5 +1,5 @@
 /* ツムツム完売チェッカー service worker（オフラインキャッシュ） */
-var CACHE_NAME = "tsum-kanbai-v1";
+var CACHE_NAME = "tsum-kanbai-v2";
 var ASSETS = [
   "./",
   "./index.html",
