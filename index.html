@@ -42,12 +42,12 @@
   aside h2{font-size:.78rem;letter-spacing:.08em;color:var(--sub);margin:14px 8px 4px;font-weight:700}
   aside h2:first-child{margin-top:0}
   .boxnav{display:flex;flex-direction:column;gap:2px}
-  .boxnav button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 8px;text-align:left;background:none;border:0;border-radius:9px;padding:9px 10px;font-size:.95rem;width:100%}
+  /* 左メニューは1行に収めます。BOX名が長い場合は名前側を省略し、右の種類数は常に見せます */
+  .boxnav button{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:none;border:0;border-radius:9px;padding:9px 10px;font-size:.95rem;width:100%}
   .boxnav button:hover{background:var(--panel)}
   .boxnav button[aria-current="true"]{background:var(--blue-soft);color:var(--blue)}
   .boxnav .cnt{font-size:.78rem;color:var(--sub);flex:none;margin-left:auto;text-align:right;white-space:nowrap}
-  /* BOX名が1文字ずつ縦に折り返さないよう、名前の幅を確保し、入りきらない場合は入手数を次の行へ回します */
-  .boxnav .navname{flex:1 1 auto;min-width:min(7em,100%);word-break:keep-all;overflow-wrap:anywhere}
+  .boxnav .navname{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .boxnav .navthumb{width:28px;height:28px;border-radius:8px;object-fit:cover;flex:none}
   .boxnav button[aria-current="true"] .cnt{color:var(--blue)}
   .boxnav button.all-nav{font-weight:700;margin-bottom:8px;border-bottom:1px solid var(--line);border-radius:9px 9px 0 0;padding-bottom:13px}
@@ -72,9 +72,8 @@
   .card .label{font-size:.8rem;color:var(--sub);font-weight:600}
   .card .value{font-size:1.55rem;font-weight:800;line-height:1.3;overflow-wrap:anywhere;min-height:1.3em}
   .card .value small{font-size:.85rem;font-weight:600;color:var(--sub)}
-  /* スキル変更で集計の高さが変わって一覧がずれないよう、行数を確保します */
-  .card .sub{font-size:.82rem;color:var(--sub);min-height:3.1em}
-  .callout{background:var(--blue-callout);border-radius:var(--radius);padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;min-height:72px}
+  .card .sub{font-size:.82rem;color:var(--sub);min-height:1.55em}
+  .callout{background:var(--blue-callout);border-radius:var(--radius);padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
   #rateNote{flex:1 1 240px}
   .callout .big{font-size:1.25rem;font-weight:800}
   .progress{height:10px;background:#e8ecf3;border-radius:999px;overflow:hidden;flex:1 1 180px}
@@ -193,7 +192,8 @@
     .card{padding:12px;min-width:0}
     .card .value{font-size:1.05rem;white-space:nowrap;overflow-wrap:normal;letter-spacing:-.02em}
     .card .value small{font-size:.75rem}
-    .callout{padding:12px 14px;gap:8px 14px;min-height:8.2rem}
+    .card .sub{min-height:3.1em}
+    .callout{padding:12px 14px;gap:8px 14px}
     .callout .big{font-size:1.1rem}
     #rateNote{flex:1 1 100%}
     .wallet{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -257,7 +257,7 @@
       <button class="btn" id="importBtn" type="button">JSONを読み込む</button>
       <button class="btn" id="resetBtn" type="button">初期状態に戻す</button>
     </div>
-    <p class="note">追加したBOXと入力内容は、この端末に自動保存されます。別の端末へ移す場合は、JSONを書き出して読み込んでください。</p>
+    <p class="note">入力内容はこの画面の中だけに保持されます。保存・共有はJSONの書き出し／読み込みをご利用ください。</p>
     <p class="note">初期データは2026年12月時点のものです。</p>
   </aside>
 
@@ -626,10 +626,10 @@ function initialState(){
     wallet: {coin:"",medal:"",earnCoin:"",earnMedal:""},
     boxes: [
       {id:"premium",name:"プレミアムBOX",kind:"プレミアムBOX",currency:"coin",price:30000,
-       period:"常駐"+RESIDENT.length+"体＋2026年12月の新ツム2体（12/31まで）",builtin:true,
+       period:"常駐"+RESIDENT.length+"体＋12月の新ツム2体（12/31まで）",builtin:true,
        items:byRelease(items(RESIDENT).concat(items(DEC_NEW)))},
       {id:"premium-plus",name:"プレミアムBOX＋",kind:"プレミアムBOX＋",currency:"medal",price:10000,
-       period:"2026年12月のラインナップ28体（新ツム3体・期間限定1体・プラス常駐24体）",builtin:true,
+       period:"12月のラインナップ28体",builtin:true,
        items:byRelease(items(DEC_NEW).concat([{name:"アラジン＋",tag:"12月新ツム"},{name:"魔法使いの弟子ミッキー＋",tag:"期間限定"}]).concat(items(PLUS_RESIDENT)))}
     ]
   };
@@ -696,9 +696,9 @@ function allTsumBox(){
   var tagCounts={},tagOrder=["ハピネス","常駐","期間限定","プラス","イベント","ビンゴ・ぬりえ","ピックアップ","アイテムストア"];
   items.forEach(function(it){if(it.tag)tagCounts[it.tag]=(tagCounts[it.tag]||0)+1;});
   var breakdown=tagOrder.filter(function(t){return tagCounts[t];})
-    .map(function(t){return t+tagCounts[t]+"種類";}).join("・");
+    .map(function(t){return t+tagCounts[t];}).join("・");
   allBoxCache={id:ALL_TSUM_ID,name:"全ツム",kind:"全ツム",currency:"coin",price:30000,builtin:true,
-    period:"登録されている全"+items.length+"種類のツム（"+breakdown+"）です。スキルレベルや所持体数はここでまとめて設定できます。所持状況は、BOXが違っても同じツムで共有されます。",
+    period:breakdown+"（種類）",
     items:items};
   return allBoxCache;
 }
@@ -781,10 +781,10 @@ function renderNav(){
       b.appendChild(im);
     }
     var nm=document.createElement("span"); nm.className="navname"; nm.textContent=box.name;
-    /* 左メニューには入手済み種類数だけを表示します。
+    /* 左メニューには所持種類数だけを数字で表示します。
        スキル6済みの種類数は、メイン画面の集計カードに表示します */
     var ct=document.createElement("span"); ct.className="cnt";
-    ct.textContent="入手 "+(s.count-s.unowned)+"/"+s.count+"種類";
+    ct.textContent=(s.count-s.unowned)+"/"+s.count+"種類";
     b.appendChild(nm); b.appendChild(ct);
     b.addEventListener("click",function(){currentBoxId=box.id;render();closeDrawer();window.scrollTo(0,0);});
     nav.appendChild(b);
@@ -880,10 +880,10 @@ function renderSummary(){
   }else if(isAll(box)){
     $("remainLabel").textContent="スキルMAXまで残り（参考・"+cur+"）";
     $("remainValue").innerHTML=fmt(s.remain*box.price)+" <small>"+cur+"</small>";
-    $("remainSub").textContent="あと"+fmt(s.remain)+"体です。金額は1回"+fmt(box.price)+" "+cur+"で換算した参考値です";
+    $("remainSub").textContent="あと"+fmt(s.remain)+"体です";
     $("copiesLabel").textContent="残り必要体数";
     $("remainCopies").innerHTML=fmt(s.remain)+" <small>体</small>";
-    $("totalCopies").textContent="全"+fmt(s.total)+"体中 "+fmt(s.owned)+"体を入手済み";
+    $("totalCopies").textContent="全"+fmt(s.total)+"体中 "+fmt(s.owned)+"体所持";
     $("ticketsLabel").textContent="スキルチケット換算";
     $("remainTickets").innerHTML=fmt(s.tickets)+" <small>枚</small>";
     $("ticketsSub").textContent="母体（1体目）を除いた残り";
@@ -893,13 +893,13 @@ function renderSummary(){
     $("remainSub").textContent="あと"+fmt(s.remain)+"回引くと完売します";
     $("copiesLabel").textContent="残り必要体数";
     $("remainCopies").innerHTML=fmt(s.remain)+" <small>体</small>";
-    $("totalCopies").textContent="全"+fmt(s.total)+"体中 "+fmt(s.owned)+"体を入手済み";
+    $("totalCopies").textContent="全"+fmt(s.total)+"体中 "+fmt(s.owned)+"体所持";
     $("ticketsLabel").textContent="スキルチケット換算";
     $("remainTickets").innerHTML=fmt(s.tickets)+" <small>枚</small>";
     $("ticketsSub").textContent="母体（1体目）を除いた残り";
   }
   $("maxedCount").innerHTML=s.maxed+" <small>/ "+s.count+"種類</small>";
-  $("ownedCount").textContent="入手 "+(s.count-s.unowned)+"/"+s.count+"種類・未入手 "+s.unowned+"種類";
+  $("ownedCount").textContent=(s.count-s.unowned)+"/"+s.count+"種類（未所持"+s.unowned+"）";
   if(isPickup(box)){
     /* ピックアップは中身が固定ですので、完売率ではなく有効体数の割合を表示します */
     var prate=s.countTotal?Math.floor(s.effective/s.countTotal*1000)/10:100;
@@ -907,7 +907,7 @@ function renderSummary(){
     $("rateBar").style.width=prate+"%";
     $("rateBarWrap").setAttribute("aria-valuenow",prate);
     $("rateBarWrap").setAttribute("aria-label","有効体数の割合");
-    $("rateNote").textContent="最後の1体を引くと、ラスト賞「"+(box.lastPrize||"スキルチケット")+"」を受け取れます。スキル6済みのツムの分はプレミアムチケットに変わります。";
+    $("rateNote").textContent="最後の1体でラスト賞「"+(box.lastPrize||"スキルチケット")+"」を受け取れます。";
   }else{
     /* 総数が大きいBOX（全ツムは23,518体）では0.1%刻みだと約24体分入力しないと
        表示が動かず「進まない」ように見えるため、総数に応じて小数桁を増やし、
@@ -921,9 +921,9 @@ function renderSummary(){
     $("rateBarWrap").setAttribute("aria-valuenow",rate);
     $("rateBarWrap").setAttribute("aria-label",isAll(box)?"達成率":"完売率");
     $("rateNote").textContent=isAll(box)?
-      "登録されている全ツムの合計です。ハピネスBOXやプレミアムBOX＋、イベント報酬なども含まれるため、コイン額は参考値です。":
-      s.remain===0?"完売しています。このBOXはもう引けません。":
-      "スキル6済みのツムは排出されない前提で計算しています。";
+      "コイン額は参考値です。":
+      s.remain===0?"完売済みです。":
+      "スキル6済みは排出されない前提です。";
   }
   /* 「全ツム」は実際に引くBOXではないため、所持コインの入力欄は表示しません */
   $("walletSection").hidden=isAll(box);
@@ -940,7 +940,7 @@ function renderWallet(){
   var earn=parseFloat(state.wallet[box.currency==="medal"?"earnMedal":"earnCoin"])||0;
   var need=(isPickup(box)?s.countTotal:s.remain)*box.price, el=$("walletResult");
   if(!isPickup(box)&&s.remain===0){el.textContent="このBOXは完売済みです。";return;}
-  if(!have&&!earn){el.textContent="所持"+cur+"を入力すると、引ける回数と不足分が表示されます。";return;}
+  if(!have&&!earn){el.textContent="";return;}
   var maxPulls=isPickup(box)?s.countTotal:s.remain;
   var pulls=Math.min(maxPulls,Math.floor(have/box.price)), lack=Math.max(0,need-have);
   var txt="現在<b>"+fmt(pulls)+"回</b>引けます";
