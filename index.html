@@ -338,8 +338,6 @@
         <li><a href="https://xn--bdka7fb.jp/premiumbox" target="_blank" rel="noopener">プレミアムツム一覧（常駐・プラス）</a></li>
         <li><a href="https://xn--bdka7fb.jp/4139.html" target="_blank" rel="noopener">スキルMaxに必要なツム数一覧</a></li>
         <li><a href="https://xn--bdka7fb.jp/209049.html" target="_blank" rel="noopener">2026年12月プレミアムBOX＋のラインナップ</a></li>
-        <li><a href="https://www.youtube.com/watch?v=pOrsLFtru0E" target="_blank" rel="noopener">12/16登場ピックアップガチャ先行公開（ツムツム公式YouTube）</a></li>
-        <li><a href="https://xn--bdka7fb.jp/209258.html" target="_blank" rel="noopener">2026年12月ピックアップガチャ3回目のラインナップ</a></li>
         <li><a href="https://xn--bdka7fb.jp/17472.html" target="_blank" rel="noopener">コレクション画面のツム一覧（登場順の参考）</a></li>
         <li><a href="https://game8.jp/tsumtsum/32160" target="_blank" rel="noopener">全ツム一覧・ツムの画像（Game8）</a></li>
         <li><a href="https://tsum-kanbai.mc-ryowata.workers.dev/skillmax/" target="_blank" rel="noopener">スキルマ必要数一覧（全759体）</a></li>
@@ -472,19 +470,6 @@ var DEC_NEW = [
 ];
 var PLUS_RESIDENT = ["ミッキー＋","ドナルド＋","アリス＋","ストームトルーパー＋","ライトニング・マックィーン＋","プルート＋","アリエル＋","シンバ＋","クルエラ＋","トレメイン夫人＋","グーフィー＋","ウッディ＋","バズ＋","ラプンツェル＋","デイジー＋","ソラ＋","メイベル＋","マンダロリアン＋","グローグー＋","ラーヤ＋","ジェシー＋","ティンカー・ベル＋","マリー＋","ダンボ＋"]
   .map(function(n){return{name:n,pattern:"c36",tag:"プラス常駐"};});
-/* 2026/12/16登場ピックアップガチャ（公式YouTube先行公開・全9種類、ラスト賞はスキルチケット） */
-var DEC_PICKUP = [
-  {name:"マスカレードアースラ",pattern:"c32",tag:"期間限定",count:2},
-  {name:"フラワーティンク(チャーム)",pattern:"c36",tag:"期間限定",count:2},
-  {name:"マウイ",pattern:"b29",tag:"常駐",count:2},
-  {name:"おやすみプー",pattern:"c36",tag:"期間限定",count:2},
-  {name:"ロバ耳ピノキオ",pattern:"b29",tag:"期間限定",count:2},
-  {name:"ウィンターオーロラ姫",pattern:"c36",tag:"期間限定",count:2},
-  {name:"お祭りドナルド",pattern:"b29",tag:"期間限定",count:1},
-  {name:"ウェンディ",pattern:"c32",tag:"常駐",count:1},
-  {name:"ソックス",pattern:"b29",tag:"常駐",count:1}
-];
-
 /* 全ツム（2026年12月時点・全774種類）です。登場順（コレクション画面のリリース順）に並べています。
    形式は「ツム名=スキルMAXまでの内訳パターン=分類コード」です。
    分類コード：h=ハピネス r=常駐 l=期間限定 p=プラス u=ピックアップ e=イベント b=ビンゴ・ぬりえ s=アイテムストア
@@ -641,7 +626,7 @@ function tsumImgEl(name,className,alt,onFail){
 function initialState(){
   var catalog = {};
   ALL_TSUM.forEach(function(t){catalog[t.name]=t.pattern;});
-  [RESIDENT,DEC_NEW,PLUS_RESIDENT,DEC_PICKUP,
+  [RESIDENT,DEC_NEW,PLUS_RESIDENT,
    [{name:"アラジン＋",pattern:"c36"},{name:"魔法使いの弟子ミッキー＋",pattern:"c36"},
    {name:"ジャック",pattern:"o32"},{name:"サリー(ナイトメア)",pattern:"o32"},{name:"ゼロ",pattern:"o28"},{name:"ペリー",pattern:"o32"}]
   ].forEach(function(list){list.forEach(function(t){catalog[t.name]=t.pattern;});});
@@ -656,11 +641,7 @@ function initialState(){
        items:items(RESIDENT).concat(items(DEC_NEW))},
       {id:"premium-plus",name:"プレミアムBOX＋",kind:"プレミアムBOX＋",currency:"medal",price:10000,
        period:"2026年12月のラインナップ28体（新ツム3体・期間限定1体・プラス常駐24体）",builtin:true,
-       items:items(DEC_NEW).concat([{name:"アラジン＋",tag:"12月新ツム"},{name:"魔法使いの弟子ミッキー＋",tag:"期間限定"}]).concat(items(PLUS_RESIDENT))},
-      {id:"pickup-20261216",name:"ピックアップガチャ（2026/12/16〜）",kind:"ピックアップガチャ",currency:"coin",price:30000,thumb:"",
-       period:"2026年12月16日11:00登場予定・全9種類15体入り（2体入り6種類・1体入り3種類）・ラスト賞はスキルチケットです。どのツムが2体入りかは開催前のため仮の登録ですので、開催後にゲーム内の表示と異なる場合は編集してください。",
-       lastPrize:"スキルチケット",builtin:true,
-       items:DEC_PICKUP.map(function(t){return{name:t.name,tag:t.tag,count:t.count};})}
+       items:items(DEC_NEW).concat([{name:"アラジン＋",tag:"12月新ツム"},{name:"魔法使いの弟子ミッキー＋",tag:"期間限定"}]).concat(items(PLUS_RESIDENT))}
     ]
   };
 }
