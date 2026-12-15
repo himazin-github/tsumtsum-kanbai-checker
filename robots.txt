@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://himazin-github.github.io/tsumtsum-kanbai-checker/sitemap.xml

@@ -1,1 +1,7 @@
-# tsumtsum-kanbai-checker
+# ツムツム完売チェッカー
+
+LINEディズニー ツムツムの完売チェッカーです。全774種類のツムについて、スキル6までの必要体数からプレミアムBOX・プレミアムBOX+・セレクトBOX・ピックアップガチャの完売に必要なコイン・メダル・スキルチケット換算を計算できます。
+
+公開ページ: https://himazin-github.github.io/tsumtsum-kanbai-checker/
+
+非公式のファンツールです。ツム画像はGame8より引用しています。
