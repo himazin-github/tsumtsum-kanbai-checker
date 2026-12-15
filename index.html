@@ -904,9 +904,15 @@ function renderSummary(){
     $("rateBarWrap").setAttribute("aria-label","有効体数の割合");
     $("rateNote").textContent="最後の1体を引くと、ラスト賞「"+(box.lastPrize||"スキルチケット")+"」を受け取れます。スキル6済みのツムの分はプレミアムチケットに変わります。";
   }else{
-    var rate=s.total?Math.floor(s.owned/s.total*1000)/10:100;
-    $("rateText").textContent=(isAll(box)?"達成率 ":"完売率 ")+rate+"%";
-    $("rateBar").style.width=rate+"%";
+    /* 総数が大きいBOX（全ツムは23,518体）では0.1%刻みだと約24体分入力しないと
+       表示が動かず「進まない」ように見えるため、総数に応じて小数桁を増やし、
+       1体入力するたびに表示が動くようにします。バーは切り捨て前の値で描きます */
+    var exactRate=s.total?s.owned/s.total*100:100;
+    var decimals=s.total>10000?3:s.total>1000?2:1;
+    var rate=Math.floor(exactRate*Math.pow(10,decimals))/Math.pow(10,decimals);
+    var rateLabel=exactRate>=100?"100":s.owned===0?"0":rate.toFixed(decimals);
+    $("rateText").textContent=(isAll(box)?"達成率 ":"完売率 ")+rateLabel+"%";
+    $("rateBar").style.width=exactRate+"%";
     $("rateBarWrap").setAttribute("aria-valuenow",rate);
     $("rateBarWrap").setAttribute("aria-label",isAll(box)?"達成率":"完売率");
     $("rateNote").textContent=isAll(box)?
