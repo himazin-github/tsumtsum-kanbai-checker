@@ -256,7 +256,7 @@
       <button class="btn" id="importBtn" type="button">JSONを読み込む</button>
       <button class="btn" id="resetBtn" type="button">初期状態に戻す</button>
     </div>
-    <p class="note">追加したBOXと入力内容は、この画面の中だけに保持されます。保存・共有したい場合は、JSONを書き出して保管し、読み込んで復元してください。</p>
+    <p class="note">追加したBOXと入力内容は、この端末に自動保存されます。別の端末へ移す場合は、JSONを書き出して読み込んでください。</p>
     <p class="note">初期データは2026年12月時点のものです。</p>
   </aside>
 
@@ -1424,6 +1424,42 @@ $("resetBtn").addEventListener("click",function(){
   state=initialState(); currentBoxId="premium"; render(); closeDrawer(); toast("初期状態に戻しました");
 });
 
+
+/* 自動セーブ（端末内保存） */
+(function(){
+  var KEY="tsum-kanbai-autosave-v1";
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){
+      var data=JSON.parse(raw);
+      if(data&&Array.isArray(data.boxes)&&data.boxes.length&&typeof data.catalog==="object"&&typeof data.progress==="object"){
+        data.catalog=Object.assign({},initialState().catalog,data.catalog);
+        if(!data.wallet)data.wallet={coin:"",medal:"",earnCoin:"",earnMedal:""};
+        state=data;
+        currentBoxId=(data._currentBoxId&&data.boxes.some(function(b){return b.id===data._currentBoxId;}))?data._currentBoxId:data.boxes[0].id;
+        delete state._currentBoxId;
+      }
+    }
+  }catch(e){}
+  var last="";
+  function save(){
+    try{
+      var snap=Object.assign({},state,{_currentBoxId:currentBoxId});
+      var text=JSON.stringify(snap);
+      if(text!==last){localStorage.setItem(KEY,text);last=text;}
+    }catch(e){
+      try{
+        var slim=JSON.parse(JSON.stringify(state));
+        slim.boxes.forEach(function(b){delete b.thumb;});
+        slim._currentBoxId=currentBoxId;
+        localStorage.setItem(KEY,JSON.stringify(slim));
+      }catch(e2){}
+    }
+  }
+  setInterval(save,1500);
+  window.addEventListener("beforeunload",save);
+  document.addEventListener("visibilitychange",function(){if(document.hidden)save();});
+})();
 render();
 </script>
 </body>
