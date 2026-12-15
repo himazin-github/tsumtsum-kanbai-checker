@@ -45,7 +45,7 @@
   .boxnav button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:none;border:0;border-radius:9px;padding:9px 10px;font-size:.95rem;width:100%}
   .boxnav button:hover{background:var(--panel)}
   .boxnav button[aria-current="true"]{background:var(--blue-soft);color:var(--blue)}
-  .boxnav .cnt{font-size:.78rem;color:var(--sub);flex:none}
+  .boxnav .cnt{font-size:.78rem;color:var(--sub);flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right;line-height:1.35;white-space:nowrap}
   .boxnav .navname{flex:1;min-width:0}
   .boxnav .navthumb{width:28px;height:28px;border-radius:8px;object-fit:cover;flex:none}
   .boxnav button[aria-current="true"] .cnt{color:var(--blue)}
@@ -780,7 +780,14 @@ function renderNav(){
       b.appendChild(im);
     }
     var nm=document.createElement("span"); nm.className="navname"; nm.textContent=box.name;
-    var ct=document.createElement("span"); ct.className="cnt"; ct.textContent=s.maxed+"/"+s.count+"体";
+    /* 右側の数字は「体数」ではなく種類数です。入手済み種類数とスキル6済み種類数を
+       何の数か分かるようラベル付きで2行表示します */
+    var ct=document.createElement("span"); ct.className="cnt";
+    var ctOwned=document.createElement("span");
+    ctOwned.textContent="入手 "+(s.count-s.unowned)+"/"+s.count+"種類";
+    var ctMax=document.createElement("span");
+    ctMax.textContent=(isAllNav?"スキルMAX済み ":"スキル6済み ")+s.maxed+"/"+s.count+"種類";
+    ct.appendChild(ctOwned); ct.appendChild(ctMax);
     b.appendChild(nm); b.appendChild(ct);
     b.addEventListener("click",function(){currentBoxId=box.id;render();closeDrawer();window.scrollTo(0,0);});
     nav.appendChild(b);
@@ -828,7 +835,7 @@ function renderSummary(){
   var box=currentBox(),s=boxStats(box),cur=currencyName(box.currency);
   $("boxTitle").textContent=box.name;
   $("mobileBoxName").textContent=box.name;
-  $("mobileBoxCount").textContent=(isAll(box)?"MAX ":"SL6 ")+s.maxed+"/"+s.count+"体";
+  $("mobileBoxCount").textContent=(isAll(box)?"MAX済み ":"スキル6済み ")+s.maxed+"/"+s.count+"種類";
   $("maxedLabel").textContent=isAll(box)?"スキルMAX済み":"スキル6済み";
   Array.prototype.forEach.call(document.querySelectorAll("#filterSeg button"),function(b){
     var f=b.getAttribute("data-filter");
@@ -893,8 +900,8 @@ function renderSummary(){
     $("remainTickets").innerHTML=fmt(s.tickets)+" <small>枚</small>";
     $("ticketsSub").textContent="母体（1体目）を除いた残り";
   }
-  $("maxedCount").innerHTML=s.maxed+" <small>/ "+s.count+"体</small>";
-  $("ownedCount").textContent="未所持 "+s.unowned+"体";
+  $("maxedCount").innerHTML=s.maxed+" <small>/ "+s.count+"種類</small>";
+  $("ownedCount").textContent="入手 "+(s.count-s.unowned)+"/"+s.count+"種類・未入手 "+s.unowned+"種類";
   if(isPickup(box)){
     /* ピックアップは中身が固定ですので、完売率ではなく有効体数の割合を表示します */
     var prate=s.countTotal?Math.floor(s.effective/s.countTotal*1000)/10:100;
