@@ -697,9 +697,10 @@ function ensureBuiltinBoxes(target){
   target.boxes.forEach(function(b){if(b.id===fresh.id||b.name===fresh.name)found=b;});
   if(found){
     if(found.id===fresh.id){
-      /* バナー画像を差し替えたため、古い自動セーブの画像パスも新しいものに揃えます */
-      if(!found.thumb||found.thumb==="assets/pickup-2026-12-3.png")found.thumb=fresh.thumb;
-      if(found.banner===undefined)found.banner=true;
+      /* 初期ピックのバナーは、古い自動セーブ／JSONに残った旧画像（旧パスや
+         data URI）より新しいバナーを優先します。他のBOXのサムネイルには触れません */
+      found.thumb=fresh.thumb;
+      found.banner=true;
     }
     return false;
   }
