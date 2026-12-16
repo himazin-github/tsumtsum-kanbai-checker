@@ -291,11 +291,13 @@
   @media (prefers-reduced-motion:reduce){
     aside,.drawer-scrim,.progress>i{transition:none}
   }
+
+
 </style>
 </head>
 <body>
 <header class="mobilebar">
-  <button class="menu-btn" id="menuBtn" type="button" aria-label="BOX一覧を開く" aria-expanded="false" aria-controls="sideDrawer">
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="sideDrawer">
     <span></span><span></span><span></span>
   </button>
   <span id="mobileBoxName"></span>
@@ -303,10 +305,10 @@
 </header>
 <div class="drawer-scrim" id="drawerScrim" aria-hidden="true"></div>
 <div class="layout">
-  <aside id="sideDrawer" aria-label="BOXとデータ">
+  <aside id="sideDrawer" aria-label="メニューとデータ">
     <div class="drawer-head">
       <h2>BOX</h2>
-      <button id="drawerClose" type="button" aria-label="BOX一覧を閉じる">✕</button>
+      <button id="drawerClose" type="button" aria-label="メニューを閉じる">✕</button>
     </div>
     <nav class="boxnav" id="boxNav" aria-label="BOX一覧"></nav>
     <div class="side-actions">
@@ -854,7 +856,7 @@ function syncDrawerA11y(){
 function setDrawer(open,focusBack){
   document.body.classList.toggle("drawer-open",open);
   $("menuBtn").setAttribute("aria-expanded",open?"true":"false");
-  $("menuBtn").setAttribute("aria-label",open?"BOX一覧を閉じる":"BOX一覧を開く");
+  $("menuBtn").setAttribute("aria-label",open?"メニューを閉じる":"メニューを開く");
   syncDrawerA11y();
   if(open)$("drawerClose").focus();
   else if(focusBack)$("menuBtn").focus();
@@ -1382,7 +1384,8 @@ function renderBulk(){
 function render(){
   /* 自動セーブから古いデータが復元された場合も、初期BOXを補ってから表示します */
   if(ensureBuiltinBoxes(state))invalidateCaches();
-  renderNav();renderSummary();renderBulk();renderList();
+  renderNav();
+  renderSummary();renderBulk();renderList();
 }
 
 /* ---- BOX追加・編集 ---- */
@@ -1673,13 +1676,18 @@ $("filterSeg").addEventListener("click",function(ev){
   Array.prototype.forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
   renderList();
 });
-$("walletInput").addEventListener("input",function(){state.wallet[currentBox().currency]=this.value;renderWallet();});
+$("walletInput").addEventListener("input",function(){
+  state.wallet[currentBox().currency]=this.value;renderWallet();
+});
 $("earnInput").addEventListener("input",function(){
   state.wallet[currentBox().currency==="medal"?"earnMedal":"earnCoin"]=this.value;renderWallet();
 });
 
 /* ---- JSON書き出し・読み込み ---- */
-function exportJSON(){ensureBuiltinBoxes(state);return JSON.stringify(state,null,2);}
+function exportJSON(){
+  ensureBuiltinBoxes(state);
+  return JSON.stringify(state,null,2);
+}
 $("exportBtn").addEventListener("click",function(){
   var blob=new Blob([exportJSON()],{type:"application/json"});
   var a=document.createElement("a");
