@@ -70,7 +70,8 @@
   .head{display:flex;flex-wrap:nowrap;align-items:center;gap:10px 12px}
   .head h1{font-size:1.9rem;margin:0;line-height:1.25;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .head .chip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-  /* BOXの操作ボタンはタイトル行の右端に寄せ、「完売」は一番右で大きく目立たせます */
+  /* BOXの操作ボタンはタイトル行の右端に寄せ、「完売」は一番右に置きます。
+     大きく目立たせるのは期間限定BOX（ピックアップ・セレクトBOX）だけです */
   #boxActions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;flex:none}
   #boxActions .btn{flex:none;white-space:nowrap}
   .btn.sellout{background:#d81e26;border:2px solid #b8151f;border-bottom-width:5px;color:#fff;
@@ -79,6 +80,9 @@
   .btn.sellout:hover{background:#c21620}
   .btn.sellout:active{border-bottom-width:2px;transform:translateY(3px)}
   .btn.sellout.confirm{background:#7f1d1d;border-color:#5f1414;letter-spacing:.02em;text-indent:0;font-size:1rem}
+  /* 常設BOXの「完売」はコピー・編集と同じくらいの控えめなボタンにします。
+     確認表示のときだけ薄い赤で知らせます（大きさは変えません） */
+  .btn.sellout-quiet.confirm{background:#fdecec;border-color:#f3c2c2;color:var(--red);font-weight:700}
   .chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:2px 11px;font-size:.8rem;font-weight:600;background:#fff;white-space:nowrap}
   .chip.blue{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
   .chip.green{background:var(--green-soft);border-color:transparent;color:var(--green)}
@@ -242,13 +246,14 @@
     .side-actions{flex-direction:column;flex-wrap:nowrap}
     .side-actions .btn{width:100%;min-height:44px}
     main{padding:18px 14px 56px}
-    /* スマホだけは折り返して、「完売」を横いっぱいに置きます */
+    /* スマホだけは折り返して、期間限定BOXの「完売」を横いっぱいに置きます */
     .head{gap:8px;flex-wrap:wrap}
     .head h1{font-size:1.45rem;flex:1 1 auto;min-width:0;white-space:normal;overflow:visible;overflow-wrap:anywhere}
     .head .chip{flex:none}
     #boxActions{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-left:0;justify-content:flex-start}
     #boxActions .btn{min-height:40px}
-    /* スマホでは「完売」をタイトル直下に横いっぱいの大きなボタンで出します */
+    /* スマホでは期間限定BOXの「完売」だけタイトル直下に横いっぱいの大きなボタンで出します。
+       常設BOXの控えめな「完売」は他のボタンと並んだままです */
     #boxActions .btn.sellout{order:-1;flex:1 1 100%;min-height:56px;font-size:1.18rem}
     .summary{grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 12px}
     .card{padding:12px;min-width:0}
@@ -992,10 +997,13 @@ function renderSummary(){
   $("boxPeriod").textContent=box.period||"";
   renderThumb(box);
   var act=$("boxActions"); act.innerHTML="";
-  if(!isAll(box)){
-  /* 完売ボタン：タイトル行の右端に大きく置きます。このBOXの全ツムを完売状態にし、
-     誤操作防止に2回押しです（1回目は確認表示に変わります） */
-  var sellBtn=document.createElement("button"); sellBtn.type="button"; sellBtn.className="btn sellout";
+  /* 完売ボタン：期間限定BOX（ピックアップ・セレクトBOX）はタイトル行の右端に
+     大きく目立たせ、常設BOX（全ツム・プレミアムBOX・プレミアムBOX＋など）は
+     コピー・編集と同じくらいの控えめな見た目にします。このBOXの全ツムを
+     完売状態にし、誤操作防止にどちらも2回押しです（1回目は確認表示に変わります） */
+  var limited=isPickup(box)||isSelect(box);
+  var sellBtn=document.createElement("button"); sellBtn.type="button";
+  sellBtn.className=limited?"btn sellout":"btn small danger sellout-quiet";
   sellBtn.textContent="完売";
   sellBtn.setAttribute("aria-label",box.name+"を完売にする");
   sellBtn.addEventListener("click",function(){
@@ -1004,6 +1012,7 @@ function renderSummary(){
     }
     sellOut(box);
   });
+  if(!isAll(box)){
   var copyBtn=document.createElement("button"); copyBtn.type="button"; copyBtn.className="btn small";
   /* タイトル行を1行に収めるため、表示は短くし、意味はラベルで補います */
   copyBtn.textContent="コピー";
@@ -1027,9 +1036,9 @@ function renderSummary(){
     });
     act.appendChild(delBtn);
   }
+  }
   /* 完売ボタンは最後に追加して、タイトル行の一番右に置きます */
   act.appendChild(sellBtn);
-  }
   if(isPickup(box)){
     /* 出た数を数えると、残りの回数・費用・有効体数がその分だけ減ります */
     $("remainLabel").textContent="完売まで残り（"+cur+"）";
