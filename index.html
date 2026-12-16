@@ -65,10 +65,14 @@
   .btn.small{padding:5px 10px;font-size:.85rem;min-height:2rem}
   .note{font-size:.8rem;color:var(--sub);margin:4px 8px}
   main{padding:28px 32px 64px;max-width:1060px;width:100%;margin:0 auto}
-  .head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-  .head h1{font-size:1.9rem;margin:0;line-height:1.25}
+  /* タイトル・バッジ・価格・操作ボタンは常に1行に並べます（二段目に落としません）。
+     収まらない幅ではタイトルとバッジ側を省略し、ボタンは右端に揃えたままにします */
+  .head{display:flex;flex-wrap:nowrap;align-items:center;gap:10px 12px}
+  .head h1{font-size:1.9rem;margin:0;line-height:1.25;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .head .chip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
   /* BOXの操作ボタンはタイトル行の右端に寄せ、「完売」は一番右で大きく目立たせます */
-  #boxActions{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;margin-left:auto}
+  #boxActions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;flex:none}
+  #boxActions .btn{flex:none;white-space:nowrap}
   .btn.sellout{background:#d81e26;border:2px solid #b8151f;border-bottom-width:5px;color:#fff;
     border-radius:999px;padding:10px 36px;min-height:54px;
     font-size:1.12rem;font-weight:800;letter-spacing:.22em;text-indent:.22em}
@@ -170,6 +174,44 @@
   .err{color:var(--red);font-size:.88rem;min-height:1.2em}
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#1f2430;color:#fff;border-radius:999px;padding:10px 20px;font-size:.92rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:calc(100vw - 32px);text-align:center}
   .toast.show{opacity:1}
+  /* 検索・絞り込み・並び順も1行に揃え、ラベルはセレクトの左に並べます */
+  .toolbar .field{flex-direction:row;align-items:center;gap:8px;flex:none}
+  .toolbar .field label{white-space:nowrap}
+  /* タブレット幅でもタイトル行は1行のままです。左メニューと余白を詰め、
+     タイトル・バッジ・ボタンを小さくして収め、左右の端は下のカード列と揃えます */
+  @media (max-width:1280px){
+    .layout{grid-template-columns:212px minmax(0,1fr)}
+    main{padding:24px 20px 56px}
+    .head{gap:8px}
+    .head h1{font-size:1.4rem}
+    .head .chip{padding:2px 8px;font-size:.74rem}
+    #boxActions{gap:6px}
+    #boxActions .btn.small{padding:5px 9px;font-size:.82rem}
+    .btn.sellout{padding:8px 24px;min-height:46px;font-size:1.02rem}
+    .btn.sellout.confirm{padding:8px 14px;font-size:.88rem}
+    .toolbar{flex-wrap:nowrap}
+    .toolbar .search{flex:1 1 120px;min-width:0}
+    .seg{flex:none;flex-wrap:nowrap}
+    .seg button{padding:6px 10px;white-space:nowrap}
+    .toolbar .field select{width:172px;min-width:0}
+  }
+  /* さらに狭い幅ではもう一段詰めて、やはり1行に収めます */
+  @media (max-width:1020px){
+    .layout{grid-template-columns:196px minmax(0,1fr)}
+    main{padding:20px 16px 52px}
+    .head{gap:6px}
+    .head h1{font-size:1.15rem}
+    .head .chip{padding:1px 6px;font-size:.68rem}
+    #boxActions{gap:5px}
+    #boxActions .btn.small{padding:4px 7px;font-size:.76rem}
+    .btn.sellout{padding:7px 16px;min-height:42px;font-size:.95rem}
+    .btn.sellout.confirm{padding:7px 10px;font-size:.8rem}
+    .toolbar{gap:8px}
+    .toolbar .search{flex-basis:80px}
+    .seg{gap:4px}
+    .seg button{padding:6px 7px;font-size:.8rem}
+    .toolbar .field select{width:148px}
+  }
   @media (max-width:860px){
     body{overflow-x:clip}
     input,select,textarea{font-size:16px}
@@ -200,8 +242,10 @@
     .side-actions{flex-direction:column;flex-wrap:nowrap}
     .side-actions .btn{width:100%;min-height:44px}
     main{padding:18px 14px 56px}
-    .head{gap:8px}
-    .head h1{font-size:1.45rem;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+    /* スマホだけは折り返して、「完売」を横いっぱいに置きます */
+    .head{gap:8px;flex-wrap:wrap}
+    .head h1{font-size:1.45rem;flex:1 1 auto;min-width:0;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+    .head .chip{flex:none}
     #boxActions{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-left:0;justify-content:flex-start}
     #boxActions .btn{min-height:40px}
     /* スマホでは「完売」をタイトル直下に横いっぱいの大きなボタンで出します */
@@ -218,13 +262,13 @@
     .wallet .field{min-width:0}
     .wallet .field input{width:100%;min-width:0;min-height:44px}
     .wallet .result{grid-column:1/-1;padding-bottom:0;min-height:3.1em}
-    .toolbar{gap:10px}
+    .toolbar{gap:10px;flex-wrap:wrap}
     .toolbar .search{flex:1 1 100%}
     .toolbar .search input{min-height:44px}
     .seg{display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:6px}
     .seg button{padding:6px 2px;font-size:.85rem;white-space:nowrap;min-height:40px}
     .toolbar .field{flex:1 1 100%;flex-direction:row;align-items:center;gap:10px}
-    .toolbar .field select{flex:1;min-width:0;min-height:44px}
+    .toolbar .field select{flex:1;width:auto;min-width:0;min-height:44px}
     details.bulk .row .btn{min-height:40px}
     .tsum{grid-template-columns:38px minmax(0,1fr);gap:10px;padding:12px;contain-intrinsic-size:auto 212px}
     .avatar{width:38px;height:38px;border-radius:10px}
@@ -940,7 +984,7 @@ function renderSummary(){
   });
   $("boxKind").textContent=isAll(box)?"全"+s.count+"種類":
     isSelect(box)&&box.size?box.kind+"・全"+box.size+"種類":
-    isPickup(box)?box.kind+"・全"+s.count+"種類"+s.countTotal+"体入り":box.kind;
+    isPickup(box)?"ピックアップ・"+s.count+"種類"+s.countTotal+"体入り":box.kind;
   $("boxPrice").textContent=isAll(box)?"参考：1回 "+fmt(box.price)+" "+cur:"1回 "+fmt(box.price)+" "+cur;
   $("boxPeriod").textContent=box.period||"";
   renderThumb(box);
@@ -958,7 +1002,10 @@ function renderSummary(){
     sellOut(box);
   });
   var copyBtn=document.createElement("button"); copyBtn.type="button"; copyBtn.className="btn small";
-  copyBtn.textContent="コピーして新規BOXを作成";
+  /* タイトル行を1行に収めるため、表示は短くし、意味はラベルで補います */
+  copyBtn.textContent="コピー";
+  copyBtn.setAttribute("aria-label","コピーして新規BOXを作成");
+  copyBtn.title="コピーして新規BOXを作成";
   copyBtn.addEventListener("click",function(){openBoxDialog(null,box);});
   act.appendChild(copyBtn);
   var editBtn=document.createElement("button"); editBtn.type="button"; editBtn.className="btn small";
@@ -968,10 +1015,11 @@ function renderSummary(){
   /* 追加したBOXは、編集画面を開かなくてもここから削除できます（誤操作防止に2回押しです） */
   if(!box.builtin){
     var delBtn=document.createElement("button"); delBtn.type="button"; delBtn.className="btn small danger";
-    delBtn.textContent="このBOXを削除";
+    delBtn.textContent="削除";
     delBtn.setAttribute("aria-label",box.name+"を削除");
+    delBtn.title="このBOXを削除";
     delBtn.addEventListener("click",function(){
-      if(this.textContent!=="本当に削除しますか？"){this.textContent="本当に削除しますか？";return;}
+      if(this.textContent!=="本当に削除？"){this.textContent="本当に削除？";return;}
       deleteBox(box);
     });
     act.appendChild(delBtn);
