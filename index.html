@@ -107,9 +107,6 @@
   .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .thumb{margin:16px 0 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--panel)}
   .thumb img{width:100%;max-height:260px;object-fit:cover;display:block}
-  /* 横長のバナーは切り取らず、元の比率のまま表示します */
-  .thumb.banner{max-width:640px}
-  .thumb.banner img{height:auto;max-height:none;object-fit:contain}
   .collage{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
   .collage img{width:46px;height:46px;border-radius:12px;object-fit:cover;display:block;flex:none}
   .collage .more{align-self:center;font-weight:700;color:var(--sub);font-size:.88rem}
@@ -128,7 +125,11 @@
   .slbtns button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
   .stepper{display:flex;align-items:center;gap:2px}
   .stepper button{width:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font-weight:800;min-height:2.25rem}
+  .stepper button:disabled{opacity:.35;cursor:default}
   .stepper input{width:52px;text-align:center;border:1px solid var(--line);border-radius:8px;padding:5px 2px}
+  /* ピックアップの「出た数」カウントです。入り数まで1体ずつ数えます */
+  .drawnstep .dlabel{font-size:.82rem;font-weight:700;color:var(--sub);margin-right:4px;white-space:nowrap}
+  .drawnstep .dval{min-width:3.4em;text-align:center;font-weight:800;white-space:nowrap}
   .empty{padding:36px 16px;text-align:center;color:var(--sub)}
   footer{margin-top:36px;border-top:1px solid var(--line);padding-top:16px;font-size:.85rem;color:var(--sub)}
   footer ul{margin:6px 0;padding-left:1.2em}
@@ -341,7 +342,7 @@
 
     <footer>
       <p>「全ツム」には、2026年12月時点で登録されている全774種類（ハピネス14・常駐148・期間限定543・プラス26・イベント37・ビンゴ・ぬりえ4・ピックアップ1・アイテムストア1）が含まれます。スキルMAXまでの必要体数はツムごとに登録されており、ハピネスやイベント報酬など、スキル上限が6未満のツムもあります。</p>
-      <p>計算方法について：スキル6済みのツムはBOXから排出されないため、完売までの必要額は「残り体数 × 1回の価格」で計算しています。ピックアップガチャは全9種類・合計15体入り（2体入りのツムが6種類、1体入りのツムが3種類）で、1回30,000コイン、全部引くと450,000コインかかります。最後の1体を引くとラスト賞を受け取れます。スキル6済みのツムの分はプレミアムチケットに変わります。確率アップによる排出の偏りは考慮していません。</p>
+      <p>計算方法について：スキル6済みのツムはBOXから排出されないため、完売までの必要額は「残り体数 × 1回の価格」で計算しています。ピックアップガチャは全9種類・合計15体入り（2体入りのツムが6種類、1体入りのツムが3種類）で、1回30,000コイン、全部引くと450,000コインかかります。最後の1体を引くとラスト賞を受け取れます。スキル6済みのツムの分はプレミアムチケットに変わります。確率アップによる排出の偏りは考慮していません。各ツムの「出た数」を数えると、所持体数と完売までの残りに反映されます。「完売」ボタンで、そのBOXの全ツムを完売状態にできます。</p>
       <p>出典（2026年12月15日確認）：</p>
       <ul>
         <li><a href="https://xn--bdka7fb.jp/premiumbox" target="_blank" rel="noopener">プレミアムツム一覧（常駐・プラス）</a></li>
@@ -758,6 +759,30 @@ function currencyName(c){return c==="medal"?"メダル":"コイン";}
 function isPickup(box){return box.kind==="ピックアップガチャ";}
 function isSelect(box){return box.kind==="セレクトBOX";}
 function countOf(it){var n=parseInt(it.count,10);return isNaN(n)||n<1?1:n;}
+/* ピックアップで「出た数」です。BOXのアイテムに持たせるため、
+   自動セーブとJSON書き出し／読み込みにそのまま含まれます。
+   drawnInは、出た数のうち所持体数に反映済みの分です（スキル6済みで
+   プレミアムチケット化した分は含みません） */
+function drawnOf(it){var n=parseInt(it.drawn,10);if(isNaN(n)||n<0)n=0;return Math.min(n,countOf(it));}
+function drawnInOf(it){var n=parseInt(it.drawnIn,10);if(isNaN(n)||n<0)n=0;return Math.min(n,drawnOf(it));}
+/* 出た数を増減し、増えた分は所持体数にも反映します。
+   減らすときはチケット化した分から先に戻し、所持体数は反映済みの分だけ減らします */
+function setDrawn(it,value){
+  var target=Math.max(0,Math.min(countOf(it),value));
+  var cur=drawnOf(it),applied=drawnInOf(it);
+  if(target>cur){
+    var room=Math.max(0,totalOf(it.name)-copiesOf(it.name));
+    var add=Math.min(target-cur,room);
+    state.progress[it.name]=copiesOf(it.name)+add;
+    applied+=add;
+  }else if(target<cur){
+    var undo=Math.min(Math.max(0,applied-target),copiesOf(it.name));
+    state.progress[it.name]=copiesOf(it.name)-undo;
+    applied-=undo;
+  }
+  it.drawn=target;
+  it.drawnIn=Math.min(applied,target);
+}
 
 var toastTimer=null;
 function toast(msg){
@@ -804,17 +829,24 @@ function avatarColor(name){
 }
 
 function boxStats(box){
-  var total=0,owned=0,maxed=0,unowned=0,tickets=0,countTotal=0,effective=0;
+  var total=0,owned=0,maxed=0,unowned=0,tickets=0,countTotal=0;
+  var drawn=0,ticketDone=0,effective=0,ticketFuture=0;
   box.items.forEach(function(it){
     var t=totalOf(it.name),c=copiesOf(it.name);
     total+=t; owned+=c;
     if(c>=t)maxed++; if(c===0)unowned++;
     tickets+=Math.max(0,(t-c)-(c===0?1:0));
     var n=countOf(it); countTotal+=n;
-    effective+=Math.min(n,Math.max(0,t-c));
+    /* ピックアップ用：出た数と、残り（まだ出ていない分）の内訳です。
+       所持体数には出た分が反映済みのため、有効体数は残りの分だけで数えます */
+    var d=drawnOf(it); drawn+=d; ticketDone+=d-drawnInOf(it);
+    var rem=n-d,eff=Math.min(rem,Math.max(0,t-c));
+    effective+=eff; ticketFuture+=rem-eff;
   });
   return{total:total,owned:owned,remain:total-owned,maxed:maxed,unowned:unowned,tickets:tickets,
-    count:box.items.length,countTotal:countTotal,effective:effective,wasted:countTotal-effective};
+    count:box.items.length,countTotal:countTotal,drawn:drawn,remainPulls:countTotal-drawn,
+    effective:effective,ticketDone:ticketDone,ticketFuture:ticketFuture,
+    wasted:ticketDone+ticketFuture};
 }
 
 function renderNav(){
@@ -862,12 +894,13 @@ function renderThumb(box){
   if(key===lastThumbKey)return;
   lastThumbKey=key;
   var wrap=$("boxThumb"); wrap.innerHTML="";
-  if(box.thumb){
-    var d=document.createElement("div"); d.className="thumb"+(box.banner?" banner":"");
-    var im=document.createElement("img"); im.src=box.thumb; im.alt=box.name+(box.banner?"のバナー画像":"のサムネイル");
+  /* バナーは左メニューだけに表示し、BOX画面の上部には出しません */
+  if(box.thumb&&!box.banner){
+    var d=document.createElement("div"); d.className="thumb";
+    var im=document.createElement("img"); im.src=box.thumb; im.alt=box.name+"のサムネイル";
     d.appendChild(im); wrap.appendChild(d); return;
   }
-  if(isSelect(box)||isPickup(box)){
+  if(!box.banner&&(isSelect(box)||isPickup(box))){
     var c=document.createElement("div"); c.className="collage";
     c.setAttribute("aria-label","ラインナップのツム");
     box.items.slice(0,26).forEach(function(it){
@@ -903,8 +936,18 @@ function renderSummary(){
   renderThumb(box);
   var act=$("boxActions"); act.innerHTML="";
   if(!isAll(box)){
+  /* 完売ボタン：このBOXの全ツムを完売状態にします（誤操作防止に2回押しです） */
+  var sellBtn=document.createElement("button"); sellBtn.type="button"; sellBtn.className="btn small primary";
+  sellBtn.textContent="完売";
+  sellBtn.setAttribute("aria-label",box.name+"を完売にする");
+  sellBtn.addEventListener("click",function(){
+    if(this.textContent!=="本当に完売にしますか？"){this.textContent="本当に完売にしますか？";return;}
+    sellOut(box);
+  });
+  act.appendChild(sellBtn);
   var copyBtn=document.createElement("button"); copyBtn.type="button"; copyBtn.className="btn small";
-  copyBtn.textContent="コピーして新規BOXを作成"; copyBtn.addEventListener("click",function(){openBoxDialog(null,box);});
+  copyBtn.textContent="コピーして新規BOXを作成"; copyBtn.style.marginLeft="6px";
+  copyBtn.addEventListener("click",function(){openBoxDialog(null,box);});
   act.appendChild(copyBtn);
   var editBtn=document.createElement("button"); editBtn.type="button"; editBtn.className="btn small";
   editBtn.textContent="編集"; editBtn.style.marginLeft="6px";
@@ -923,15 +966,21 @@ function renderSummary(){
   }
   }
   if(isPickup(box)){
-    $("remainLabel").textContent="全部引く費用（"+cur+"）";
-    $("remainValue").innerHTML=fmt(s.countTotal*box.price)+" <small>"+cur+"</small>";
-    $("remainSub").textContent="全"+s.count+"種類・"+fmt(s.countTotal)+"体入りです。"+fmt(s.countTotal)+"回引くと完売します";
+    /* 出た数を数えると、残りの回数・費用・有効体数がその分だけ減ります */
+    $("remainLabel").textContent="完売まで残り（"+cur+"）";
+    $("remainValue").innerHTML=fmt(s.remainPulls*box.price)+" <small>"+cur+"</small>";
+    $("remainSub").textContent=s.remainPulls===0?
+      "全"+s.count+"種類・"+fmt(s.countTotal)+"体を引き切りました":
+      "全"+s.count+"種類・"+fmt(s.countTotal)+"体入りです。あと"+fmt(s.remainPulls)+"回引くと完売します";
     $("copiesLabel").textContent="有効体数";
-    $("remainCopies").innerHTML=fmt(s.effective)+" <small>/ "+fmt(s.countTotal)+"体</small>";
-    $("totalCopies").textContent="スキルアップに使える体数";
+    $("remainCopies").innerHTML=fmt(s.effective)+" <small>/ "+fmt(s.remainPulls)+"体</small>";
+    $("totalCopies").textContent="残りでスキルアップに使える体数";
     $("ticketsLabel").textContent="プレミアムチケット化";
     $("remainTickets").innerHTML=fmt(s.wasted)+" <small>枚</small>";
-    $("ticketsSub").textContent=s.wasted>0?"スキル6済みなどで余る分":"余る分はありません";
+    $("ticketsSub").textContent=
+      s.ticketDone>0&&s.ticketFuture>0?"出た分の"+fmt(s.ticketDone)+"枚＋残りで余る"+fmt(s.ticketFuture)+"枚":
+      s.ticketDone>0?"出た分がチケット化した分です":
+      s.ticketFuture>0?"スキル6済みなどで余る分":"余る分はありません";
   }else if(isAll(box)){
     $("remainLabel").textContent="スキルMAXまで残り（参考・"+cur+"）";
     $("remainValue").innerHTML=fmt(s.remain*box.price)+" <small>"+cur+"</small>";
@@ -956,13 +1005,15 @@ function renderSummary(){
   $("maxedCount").innerHTML=s.maxed+" <small>/ "+s.count+"種類</small>";
   $("ownedCount").textContent=(s.count-s.unowned)+"/"+s.count+"種類（未所持"+s.unowned+"）";
   if(isPickup(box)){
-    /* ピックアップは中身が固定ですので、完売率ではなく有効体数の割合を表示します */
-    var prate=s.countTotal?Math.floor(s.effective/s.countTotal*1000)/10:100;
-    $("rateText").textContent="有効体数 "+s.effective+"/"+s.countTotal+"体（"+prate+"%）";
-    $("rateBar").style.width=prate+"%";
+    /* ピックアップは中身が固定ですので、出た数の割合を完売までの進み具合として表示します */
+    var prate=s.countTotal?Math.floor(s.drawn/s.countTotal*1000)/10:100;
+    $("rateText").textContent="出た数 "+s.drawn+"/"+s.countTotal+"体（"+prate+"%）";
+    $("rateBar").style.width=(s.countTotal?s.drawn/s.countTotal*100:100)+"%";
     $("rateBarWrap").setAttribute("aria-valuenow",prate);
-    $("rateBarWrap").setAttribute("aria-label","有効体数の割合");
-    $("rateNote").textContent=box.lastPrize?
+    $("rateBarWrap").setAttribute("aria-label","出た数の割合");
+    $("rateNote").textContent=s.remainPulls===0?
+      (box.lastPrize?"完売済みです。ラスト賞「"+box.lastPrize+"」を受け取れます。":"完売済みです。ラスト賞を受け取れます。"):
+      box.lastPrize?
       "最後の1体でラスト賞「"+box.lastPrize+"」を受け取れます。":
       "最後の1体でラスト賞を受け取れます。";
   }else{
@@ -995,10 +1046,10 @@ function renderWallet(){
   var box=currentBox(),s=boxStats(box),cur=currencyName(box.currency);
   var have=parseFloat(state.wallet[box.currency])||0;
   var earn=parseFloat(state.wallet[box.currency==="medal"?"earnMedal":"earnCoin"])||0;
-  var need=(isPickup(box)?s.countTotal:s.remain)*box.price, el=$("walletResult");
-  if(!isPickup(box)&&s.remain===0){el.textContent="このBOXは完売済みです。";return;}
+  var need=(isPickup(box)?s.remainPulls:s.remain)*box.price, el=$("walletResult");
+  if((isPickup(box)?s.remainPulls:s.remain)===0){el.textContent="このBOXは完売済みです。";return;}
   if(!have&&!earn){el.textContent="";return;}
-  var maxPulls=isPickup(box)?s.countTotal:s.remain;
+  var maxPulls=isPickup(box)?s.remainPulls:s.remain;
   var pulls=Math.min(maxPulls,Math.floor(have/box.price)), lack=Math.max(0,need-have);
   var txt="現在<b>"+fmt(pulls)+"回</b>引けます";
   txt+= lack>0 ? "／不足分は<b>"+fmt(lack)+" "+cur+"</b>です" :
@@ -1086,13 +1137,21 @@ function refreshRow(row,box,it){
   else nextText="次のSLまであと"+(thresholds(name)[sl]-c)+"体です";
   setText(r.meta0,slText+"・"+c+"/"+total+"体");
   if(isPickup(box)){
-    var n=countOf(it), eff=Math.min(n,Math.max(0,total-c)), wasted=n-eff;
-    var after=Math.max(0,total-c-n);
-    setText(r.meta1,"有効"+eff+"体"+(wasted>0?"・チケット化"+wasted+"体":""));
-    setText(r.meta2,maxed?"プレミアムチケットに変わります":
+    var n=countOf(it), d=drawnOf(it), rem=n-d;
+    var eff=Math.min(rem,Math.max(0,total-c)), wasted=rem-eff;
+    var ticketDone=d-drawnInOf(it);
+    var after=Math.max(0,total-c-rem);
+    setText(r.meta1,"出た"+d+"/"+n+"体・残り有効"+eff+"体"+(wasted>0?"・チケット化"+wasted+"体":""));
+    setText(r.meta2,rem===0?(ticketDone>0?"引き切りました（チケット化"+ticketDone+"体）":"引き切りました"):
+      maxed?"残りはプレミアムチケットに変わります":
       after>0?"全部引いても残り"+after+"体です":
       wasted>0?"SL"+max+"に届き、余りはチケットになります":
       "引くとSL"+max+"に届きます");
+    if(r.drawnVal){
+      setText(r.drawnVal,d+"/"+n+"体");
+      r.drawnMinus.disabled=d<=0;
+      r.drawnPlus.disabled=d>=n;
+    }
   }else{
     setText(r.meta1,isAll(box)?
       (maxed?"スキルMAX達成済みです":"残り"+(total-c)+"体です"):
@@ -1109,11 +1168,27 @@ function refreshRow(row,box,it){
   if(document.activeElement!==r.input&&r.input.value!==String(c))r.input.value=String(c);
 }
 
-function setProgress(name,value){
-  state.progress[name]=value;
+function refreshAfterChange(name){
   var box=currentBox(), row=rowCache[box.id+"|"+name];
   if(row&&row.parentNode)refreshRow(row,box,row._it);
   renderNav(); renderSummary();
+}
+function setProgress(name,value){
+  state.progress[name]=value;
+  refreshAfterChange(name);
+}
+/* 完売ボタン：ピックアップは全ツムの出た数を入り数まで満タンにし、
+   それ以外のBOXは全ツムをスキルMAX（完売状態）にします */
+function sellOut(box){
+  box.items.forEach(function(it){
+    if(isPickup(box))setDrawn(it,countOf(it));
+    else state.progress[it.name]=totalOf(it.name);
+  });
+  Array.prototype.forEach.call($("tsumList").children,function(row){
+    if(row._it)refreshRow(row,box,row._it);
+  });
+  renderNav(); renderSummary();
+  toast(box.name+"を完売にしました");
 }
 
 function tsumRow(box,it){
@@ -1184,9 +1259,30 @@ function tsumRow(box,it){
   });
   stepper.appendChild(minus); stepper.appendChild(input); stepper.appendChild(plus);
   controls.appendChild(stepper);
+  var drawnRefs={};
+  if(isPickup(box)){
+    /* 出た数カウント：引いて出るたびに＋を押すと、所持体数にも1体ずつ反映されます */
+    var dstep=document.createElement("div"); dstep.className="stepper drawnstep";
+    var dlabel=document.createElement("span"); dlabel.className="dlabel"; dlabel.textContent="出た数";
+    var dminus=document.createElement("button"); dminus.type="button"; dminus.textContent="−";
+    dminus.setAttribute("aria-label",name+"の出た数を1体減らす");
+    dminus.addEventListener("click",function(){
+      setDrawn(it,drawnOf(it)-1); refreshAfterChange(name);
+    });
+    var dval=document.createElement("span"); dval.className="dval";
+    var dplus=document.createElement("button"); dplus.type="button"; dplus.textContent="＋";
+    dplus.setAttribute("aria-label",name+"の出た数を1体増やす");
+    dplus.addEventListener("click",function(){
+      setDrawn(it,drawnOf(it)+1); refreshAfterChange(name);
+    });
+    dstep.appendChild(dlabel); dstep.appendChild(dminus);
+    dstep.appendChild(dval); dstep.appendChild(dplus);
+    controls.appendChild(dstep);
+    drawnRefs={drawnVal:dval,drawnMinus:dminus,drawnPlus:dplus};
+  }
   row.appendChild(controls);
-  row._refs={mc:mc,meta0:meta.children[0],meta1:meta.children[1],meta2:meta.children[2],
-    fill:fill,slBtns:slPairs,input:input};
+  row._refs=Object.assign({mc:mc,meta0:meta.children[0],meta1:meta.children[1],meta2:meta.children[2],
+    fill:fill,slBtns:slPairs,input:input},drawnRefs);
   refreshRow(row,box,it);
   return row;
 }
@@ -1484,6 +1580,13 @@ $("boxForm").addEventListener("submit",function(ev){
     size:size,thumb:dlgThumb,
     lastPrize:kind==="ピックアップガチャ"?$("fLastPrize").value.trim():""};
   if(editingBox){
+    /* 編集でラインナップを作り直しても、出た数のカウントは引き継ぎます */
+    var oldItems={};
+    editingBox.items.forEach(function(it){oldItems[it.name]=it;});
+    items.forEach(function(it){
+      var old=oldItems[it.name];
+      if(old&&old.drawn){it.drawn=old.drawn;it.drawnIn=old.drawnIn||0;}
+    });
     Object.assign(editingBox,fields);
     currentBoxId=editingBox.id;
   }else{
