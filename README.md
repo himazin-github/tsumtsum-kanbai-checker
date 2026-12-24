@@ -21,4 +21,4 @@ https://himazin-github.github.io/tsumtsum-kanbai-checker/
 
 ## ファビコン
 
-コード描画SVG（`favicon.svg`）が本体です。青地に丸い耳と顔、右下に赤いチェックのバッジで、16pxでも潰れない太い線・少ない色数にしています。PNG（32×32）とapple-touch-icon（180×180）は `index.html` / `privacy.html` のheadにdata URIで埋め込んであります。favicon.icoとPNG各サイズのファイルも生成済みですが、バイナリは現在のpush経路で送れないため未配置です。
+ユーザーが送った画像（ドナルドのツム＋コイン＋スキルチケット）の切り抜きです。`favicon.svg` は192×192 PNGを埋め込んだSVGで、PNG（32×32）とapple-touch-icon（180×180）は `index.html` / `privacy.html` のheadにdata URIで埋め込んであります。favicon.icoとPNG各サイズのファイルも生成済みですが、バイナリは現在のpush経路で送れないため未配置です。artifact側のファビコンは旧デザインのままなので、次回export時はこのファビコンを維持してください。
