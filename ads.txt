@@ -1,0 +1,2 @@
+# AdSense承認後、下の行のコメントを外し、pub-XXXXXXXXXXXXXXXX を自分のパブリッシャーIDに差し替えてください。
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

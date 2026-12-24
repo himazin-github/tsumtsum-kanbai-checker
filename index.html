@@ -148,6 +148,17 @@
   .empty{padding:36px 16px;text-align:center;color:var(--sub)}
   footer{margin-top:36px;border-top:1px solid var(--line);padding-top:16px;font-size:.85rem;color:var(--sub)}
   footer ul{margin:6px 0;padding-left:1.2em}
+  /* 広告枠はページ下部に固定サイズで1か所だけです。追従・全画面・ポップアップは使いません。
+     高さを先に確保して、広告が読み込まれてもレイアウトがずれないようにします */
+  .ad-area{margin:30px auto 2px;text-align:center}
+  .ad-area .ad-label{display:block;font-size:.72rem;color:var(--sub);letter-spacing:.1em;margin-bottom:6px}
+  .ad-area ins{margin:0 auto;background:var(--panel)}
+  .linklike{background:none;border:0;padding:0;color:var(--blue);font-size:inherit;cursor:pointer;text-decoration:underline;min-height:0}
+  .privacy-body{font-size:.92rem;color:var(--ink)}
+  .privacy-body h3{font-size:1rem;margin:18px 0 6px}
+  .privacy-body h3:first-of-type{margin-top:12px}
+  .privacy-body p{margin:6px 0}
+  .privacy-body ul{margin:6px 0;padding-left:1.2em}
   dialog{border:1px solid var(--line);border-radius:16px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 32px)}
   dialog::backdrop{background:rgba(15,23,42,.45)}
   .dlg{padding:22px;overflow-y:auto;max-height:calc(100dvh - 32px)}
@@ -334,6 +345,7 @@
     </div>
     <p class="note">入力内容はこの画面の中だけに保持されます。保存・共有はJSONの書き出し／読み込みをご利用ください。</p>
     <p class="note">初期データは2026年12月時点のものです。</p>
+    <p class="note"><button class="linklike privacy-open" type="button">プライバシーポリシー</button> <a href="privacy.html">プライバシーポリシー（別ページ）</a></p>
   </aside>
 
   <main>
@@ -420,6 +432,11 @@
         <li><a href="https://tsum-kanbai.mc-ryowata.workers.dev/skillmax/" target="_blank" rel="noopener">スキルマ必要数一覧（全759体）</a></li>
       </ul>
       <p>UIは<a href="https://yuto-hasegawa.github.io/sashimi-ui/" target="_blank" rel="noopener">sashimi UI</a>を参考にしています。本ツールは非公式のファンメイドツールです。</p>
+      <p><button class="linklike privacy-open" type="button">プライバシーポリシー</button></p>
+      <!-- 広告枠（ページ下部・固定サイズ・1か所のみ）。AdSenseのIDが未設定の間は非表示です -->
+      <div class="ad-area" id="adArea" hidden>
+        <span class="ad-label">広告</span>
+      </div>
     </footer>
   </main>
 </div>
@@ -488,6 +505,29 @@
     <div class="actions">
       <button class="btn" type="button" id="impCancel">キャンセル</button>
       <button class="btn primary" type="button" id="impSubmit">読み込む</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="privacyDialog" aria-labelledby="privacyTitle">
+  <div class="dlg">
+    <h2 id="privacyTitle">プライバシーポリシー</h2>
+    <div class="privacy-body">
+      <h3>入力データの取り扱い</h3>
+      <p>本ツールで入力した所持状況やコイン数などの内容は、お使いのブラウザの中だけで処理されます。入力内容が外部のサーバーへ送信されることはありません。保存・共有はJSONの書き出し／読み込みをご利用ください。</p>
+      <h3>広告の配信について</h3>
+      <p>本サイトでは、運営費のために第三者配信の広告サービス「Google AdSense」を利用する場合があります。広告はページ下部の固定枠にのみ表示し、全画面広告やポップアップ、画面に追従するバナーは使用しません。</p>
+      <p>Googleなどの第三者配信事業者は、Cookieを使用して、利用者が本サイトや他のウェブサイトに過去にアクセスした際の情報に基づいて広告を配信します。Googleが広告Cookieを使用することにより、Googleやそのパートナーは、利用者が本サイトや他のサイトにアクセスした際の情報に基づいて、適切な広告を表示できます。</p>
+      <p>パーソナライズ広告（利用者の興味・関心に基づく広告）は、<a href="https://adssettings.google.com/" target="_blank" rel="noopener">Googleの広告設定</a>から無効にできます。また、ブラウザの設定でCookieを無効にすることもできます。Googleによる広告での情報の取り扱いについては、<a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Googleのポリシーと規約（広告）</a>をご確認ください。</p>
+      <h3>広告カテゴリの方針</h3>
+      <p>アダルト（R18）をはじめとするセンシティブなカテゴリの広告は、AdSenseのカテゴリブロック機能で配信を停止する方針です。万一、ふさわしくない広告が表示された場合は、広告の表示停止（ブロック）の対象とします。なお、広告主側の申告などにより、意図しない広告がまれに表示される可能性までは完全には排除できません。</p>
+      <h3>免責事項</h3>
+      <p>本ツールは非公式のファンメイドツールであり、株式会社LINEおよびウォルト・ディズニー・カンパニーとは関係ありません。掲載情報の正確性には配慮していますが、内容を保証するものではありません。</p>
+      <h3>本ポリシーの変更</h3>
+      <p>本ポリシーの内容は、必要に応じて予告なく変更する場合があります。変更後の内容は、本ページに掲載した時点から効力を生じます。</p>
+    </div>
+    <div class="actions">
+      <button class="btn primary" type="button" id="privacyClose">閉じる</button>
     </div>
   </div>
 </dialog>
@@ -1837,6 +1877,67 @@ $("resetBtn").addEventListener("click",function(){
   document.addEventListener("visibilitychange",function(){if(document.hidden)save();});
 })();
 render();
+</script>
+
+<script>
+"use strict";
+/* ============================================================
+   広告（Google AdSense）の設定
+   ------------------------------------------------------------
+   AdSenseの審査に通ったら、下の2つの定数にIDを入れるだけで
+   ページ下部の固定枠に広告が表示されます。
+     ADSENSE_CLIENT_ID : パブリッシャーID（例 "ca-pub-1234567890123456"）
+     ADSENSE_SLOT_ID   : 広告ユニットのスロットID（数字の文字列）
+   どちらかが空の間は、広告スクリプトを一切読み込まず枠も非表示です。
+   自動広告（全画面・追従・ポップアップ）は有効にしないでください。
+   R18等のセンシティブカテゴリのブロックは、AdSense管理画面の
+   「ブランド保護 ＞ コンテンツ ＞ センシティブなカテゴリ」で設定します。
+   ============================================================ */
+var ADSENSE_CLIENT_ID = "";
+var ADSENSE_SLOT_ID = "";
+
+(function(){
+  /* プライバシーポリシーの開閉 */
+  var dlg = document.getElementById("privacyDialog");
+  if(dlg){
+    Array.prototype.forEach.call(document.querySelectorAll(".privacy-open"), function(btn){
+      btn.addEventListener("click", function(){ dlg.showModal(); });
+    });
+    var closeBtn = document.getElementById("privacyClose");
+    if(closeBtn) closeBtn.addEventListener("click", function(){ dlg.close(); });
+    /* 背景クリックで閉じます */
+    dlg.addEventListener("click", function(ev){ if(ev.target === dlg) dlg.close(); });
+  }
+
+  /* ID未設定なら広告は一切読み込みません */
+  if(!ADSENSE_CLIENT_ID || !ADSENSE_SLOT_ID) return;
+  var area = document.getElementById("adArea");
+  if(!area) return;
+
+  /* 固定サイズのみ：PCは728×90、スマホは320×50。表示前に高さを確保してずれを防ぎます */
+  var wide = window.innerWidth >= 760;
+  var w = wide ? 728 : 320, h = wide ? 90 : 50;
+  area.style.minHeight = (h + 24) + "px";
+
+  var ins = document.createElement("ins");
+  ins.className = "adsbygoogle";
+  ins.style.display = "inline-block";
+  ins.style.width = w + "px";
+  ins.style.height = h + "px";
+  ins.setAttribute("data-ad-client", ADSENSE_CLIENT_ID);
+  ins.setAttribute("data-ad-slot", ADSENSE_SLOT_ID);
+  area.appendChild(ins);
+  area.hidden = false;
+
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(ADSENSE_CLIENT_ID);
+  s.crossOrigin = "anonymous";
+  s.onload = function(){
+    try{ (window.adsbygoogle = window.adsbygoogle || []).push({}); }catch(e){}
+  };
+  document.head.appendChild(s);
+})();
 </script>
 </body>
 </html>
