@@ -13,7 +13,7 @@ https://himazin-github.github.io/tsumtsum-kanbai-checker/
 4. 発行されたPC/SP切替タグを、`index.html` 内の「★ ここに忍者AdMaxのタグを貼る ★」というコメントの直下にそのまま貼ります。貼る場所はこの1か所だけです。
 5. 管理画面の「ads.txtを取得」で表示された内容を、`ads.txt` にそのまま貼り付けます。
 
-タグが未貼付の間は広告枠も「広告」ラベルも表示されません。
+2026-12-24に忍者AdMaxタグを貼り付け済みです。ads.txtは判明分（adm.shinobi.jp,234101,DIRECT）のみ入れてあり、全文が判明したら差し替えます。
 
 ## AdSenseへ切り替える場合
 

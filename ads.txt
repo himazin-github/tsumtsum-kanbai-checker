@@ -1,3 +1,4 @@
-# 忍者AdMax: 管理画面の「ads.txtを取得」で表示された内容を、このファイルにそのまま貼り付けてください。
+adm.shinobi.jp,234101,DIRECT
+# 忍者AdMax: 上記は判明分のみ。管理画面の「ads.txtを取得」で表示された全文が判明したら、このファイルを全文に差し替えてください。
 # AdSense承認後、下の行のコメントを外し、pub-XXXXXXXXXXXXXXXX を自分のパブリッシャーIDに差し替えてください。
 # google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
