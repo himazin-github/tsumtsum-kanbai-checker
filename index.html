@@ -148,11 +148,16 @@
   .empty{padding:36px 16px;text-align:center;color:var(--sub)}
   footer{margin-top:36px;border-top:1px solid var(--line);padding-top:16px;font-size:.85rem;color:var(--sub)}
   footer ul{margin:6px 0;padding-left:1.2em}
-  /* 広告枠はページ下部に固定サイズで1か所だけです。追従・全画面・ポップアップは使いません。
-     高さを先に確保して、広告が読み込まれてもレイアウトがずれないようにします */
-  .ad-area{margin:30px auto 2px;text-align:center}
-  .ad-area .ad-label{display:block;font-size:.72rem;color:var(--sub);letter-spacing:.1em;margin-bottom:6px}
+  /* 広告枠はページ下部に1か所だけです（忍者AdMaxのPC/SP切替タグでPC 728×90／スマホ 320×50）。
+     追従・オーバーレイ・全画面・ポップアップは使いません。
+     タグ未貼付の間は余白もラベルも出さず、見た目は広告なしのときと変わりません。
+     タグを貼ると（枠内にscript等が入ると）余白と「広告」ラベルが自動で表示されます */
+  .ad-area{margin:0 auto;text-align:center;max-width:100%}
+  .ad-area .ad-label{display:none;font-size:.72rem;color:var(--sub);letter-spacing:.1em;margin-bottom:6px}
+  .ad-area.ad-on,.ad-area:has(>script,>iframe,>ins,>div){margin:30px auto 2px}
+  .ad-area.ad-on .ad-label,.ad-area:has(>script,>iframe,>ins,>div) .ad-label{display:block}
   .ad-area ins{margin:0 auto;background:var(--panel)}
+  .ad-area iframe,.ad-area img{max-width:100%;border:0;vertical-align:top}
   .linklike{background:none;border:0;padding:0;color:var(--blue);font-size:inherit;cursor:pointer;text-decoration:underline;min-height:0}
   .privacy-body{font-size:.92rem;color:var(--ink)}
   .privacy-body h3{font-size:1rem;margin:18px 0 6px}
@@ -346,6 +351,7 @@
     <p class="note">入力内容はこの画面の中だけに保持されます。保存・共有はJSONの書き出し／読み込みをご利用ください。</p>
     <p class="note">初期データは2026年12月時点のものです。</p>
     <p class="note"><button class="linklike privacy-open" type="button">プライバシーポリシー</button> <a href="privacy.html">プライバシーポリシー（別ページ）</a></p>
+    <p class="note">コイン効率は<a href="https://tsumtsumefficiency.netlify.app/">ツムツム効率計算ツール</a>で計算できます。</p>
   </aside>
 
   <main>
@@ -356,7 +362,6 @@
       <span id="boxActions"></span>
     </div>
     <p class="period" id="boxPeriod"></p>
-    <p class="note">コイン効率は<a href="https://tsumtsumefficiency.netlify.app/">ツムツム効率計算ツール</a>で計算できます。</p>
     <div id="boxThumb"></div>
 
     <section class="summary" aria-label="完売までの残り">
@@ -433,9 +438,38 @@
       </ul>
       <p>UIは<a href="https://yuto-hasegawa.github.io/sashimi-ui/" target="_blank" rel="noopener">sashimi UI</a>を参考にしています。本ツールは非公式のファンメイドツールです。</p>
       <p><button class="linklike privacy-open" type="button">プライバシーポリシー</button></p>
-      <!-- 広告枠（ページ下部・固定サイズ・1か所のみ）。AdSenseのIDが未設定の間は非表示です -->
-      <div class="ad-area" id="adArea" hidden>
+      <!-- ============================================================
+        忍者AdMax 広告タグの貼り付け場所は、ここ1か所だけです
+        ------------------------------------------------------------
+        手順：
+        1. 忍者AdMax管理画面で、PC用広告枠（728×90）とスマホ用広告枠
+           （320×50）を1つずつ作成します。そのとき、両方の枠で
+           ・サイト属性は「一般」
+           ・「表示させない広告」の「アダルト・出会い等の広告を
+             表示しない」にチェックを入れる
+             （R18等の除外はコード側ではできず、この管理画面側の
+               設定で決まります。チェックを外すと表示され得ます）
+           ・オーバーレイ広告は「表示しない」を選ぶ
+           全自動・オーバーレイ・追従・インタースティシャルは
+           作らない／有効にしないでください。使うのは、この場所に
+           だけ表示されるインライン広告枠のみです。
+        2. 管理画面の「PC/SP広告切替」で上記2枠を束ねた切替タグを
+           作成し、発行されたタグを下の ★ の行にそのまま貼ります。
+           タグは改変しないでください（adm.shinobi.jp の script を
+           含む形で発行されます）。
+        3. 貼るだけでこの枠に表示されます。タグ未貼付の間は枠も
+           「広告」ラベルも非表示で、見た目は今までと変わりません。
+        注意：タグは必ずこの場所のHTMLに直接貼ってください。
+        同期タグは document.write 方式のため、JSの定数や動的読み込み
+        経由にするとページが壊れるおそれがあります。そのため、この
+        枠には hidden 属性も付けていません（付けると広告が隠れます）。
+        将来AdSenseへ切り替える場合は、ここのタグを外してから、
+        ページ末尾の ADSENSE_CLIENT_ID / ADSENSE_SLOT_ID にIDを
+        入れてください（両方を同時には表示しません）。
+        ============================================================ -->
+      <div class="ad-area" id="adArea">
         <span class="ad-label">広告</span>
+        <!-- ★ ここに忍者AdMaxのタグを貼る ★ -->
       </div>
     </footer>
   </main>
@@ -516,11 +550,11 @@
       <h3>入力データの取り扱い</h3>
       <p>本ツールで入力した所持状況やコイン数などの内容は、お使いのブラウザの中だけで処理されます。入力内容が外部のサーバーへ送信されることはありません。保存・共有はJSONの書き出し／読み込みをご利用ください。</p>
       <h3>広告の配信について</h3>
-      <p>本サイトでは、運営費のために第三者配信の広告サービス「Google AdSense」を利用する場合があります。広告はページ下部の固定枠にのみ表示し、全画面広告やポップアップ、画面に追従するバナーは使用しません。</p>
-      <p>Googleなどの第三者配信事業者は、Cookieを使用して、利用者が本サイトや他のウェブサイトに過去にアクセスした際の情報に基づいて広告を配信します。Googleが広告Cookieを使用することにより、Googleやそのパートナーは、利用者が本サイトや他のサイトにアクセスした際の情報に基づいて、適切な広告を表示できます。</p>
+      <p>本サイトでは、運営費のために第三者配信の広告サービス「忍者AdMax」および「Google AdSense」を利用する場合があります。広告はページ下部の固定枠にのみ表示し、全画面広告やポップアップ、画面に追従するバナーは使用しません。</p>
+      <p>第三者配信事業者は、Cookieなどを使用して、利用者が本サイトや他のウェブサイトに過去にアクセスした際の情報に基づいて広告を配信する場合があります。Googleが広告Cookieを使用することにより、Googleやそのパートナーは、利用者が本サイトや他のサイトにアクセスした際の情報に基づいて、適切な広告を表示できます。</p>
       <p>パーソナライズ広告（利用者の興味・関心に基づく広告）は、<a href="https://adssettings.google.com/" target="_blank" rel="noopener">Googleの広告設定</a>から無効にできます。また、ブラウザの設定でCookieを無効にすることもできます。Googleによる広告での情報の取り扱いについては、<a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Googleのポリシーと規約（広告）</a>をご確認ください。</p>
       <h3>広告カテゴリの方針</h3>
-      <p>アダルト（R18）をはじめとするセンシティブなカテゴリの広告は、AdSenseのカテゴリブロック機能で配信を停止する方針です。万一、ふさわしくない広告が表示された場合は、広告の表示停止（ブロック）の対象とします。なお、広告主側の申告などにより、意図しない広告がまれに表示される可能性までは完全には排除できません。</p>
+      <p>アダルト（R18）をはじめとするセンシティブなカテゴリの広告は、忍者AdMaxでは広告枠設定の「表示させない広告」でアダルト・出会い等の広告を表示しない設定とし、AdSenseではカテゴリブロック機能で配信を停止する方針です。万一、ふさわしくない広告が表示された場合は、広告の表示停止（ブロック）の対象とします。なお、広告主側の申告などにより、意図しない広告がまれに表示される可能性までは完全には排除できません。</p>
       <h3>免責事項</h3>
       <p>本ツールは非公式のファンメイドツールであり、株式会社LINEおよびウォルト・ディズニー・カンパニーとは関係ありません。掲載情報の正確性には配慮していますが、内容を保証するものではありません。</p>
       <h3>本ポリシーの変更</h3>
@@ -1882,13 +1916,20 @@ render();
 <script>
 "use strict";
 /* ============================================================
-   広告（Google AdSense）の設定
+   広告の設定（忍者AdMax／Google AdSense 共通のフッター枠）
    ------------------------------------------------------------
-   AdSenseの審査に通ったら、下の2つの定数にIDを入れるだけで
-   ページ下部の固定枠に広告が表示されます。
+   現在使うのは忍者AdMaxです。タグの貼り付け場所と手順、R18等の
+   除外（管理画面の「表示させない広告」）は、フッターの広告枠
+   （id="adArea"）の直前にあるHTMLコメントに書いてあります。
+   タグを貼るだけで表示され、未貼付の間は枠もラベルも非表示です。
+
+   下の2つの定数は、将来Google AdSenseへ切り替える場合用に残して
+   あります。審査に通ったらIDを入れるだけで、同じフッター枠に
+   表示されます（その際は忍者AdMaxのタグを外してください。
+   両方ある場合は忍者AdMaxを優先し、二重には表示しません）。
      ADSENSE_CLIENT_ID : パブリッシャーID（例 "ca-pub-1234567890123456"）
      ADSENSE_SLOT_ID   : 広告ユニットのスロットID（数字の文字列）
-   どちらかが空の間は、広告スクリプトを一切読み込まず枠も非表示です。
+   どちらかが空の間は、AdSenseのスクリプトを一切読み込みません。
    自動広告（全画面・追従・ポップアップ）は有効にしないでください。
    R18等のセンシティブカテゴリのブロックは、AdSense管理画面の
    「ブランド保護 ＞ コンテンツ ＞ センシティブなカテゴリ」で設定します。
@@ -1909,10 +1950,16 @@ var ADSENSE_SLOT_ID = "";
     dlg.addEventListener("click", function(ev){ if(ev.target === dlg) dlg.close(); });
   }
 
-  /* ID未設定なら広告は一切読み込みません */
-  if(!ADSENSE_CLIENT_ID || !ADSENSE_SLOT_ID) return;
   var area = document.getElementById("adArea");
   if(!area) return;
+
+  /* 忍者AdMaxのタグが貼られていれば、余白と「広告」ラベルを表示します。
+     タグ自体はHTMLに直接貼る形なので、ここでは読み込みません */
+  var hasNinjaTag = !!area.querySelector("script, iframe, ins, img, div, a");
+  if(hasNinjaTag) area.classList.add("ad-on");
+
+  /* AdSenseのID未設定、または忍者AdMax使用中なら、AdSenseは読み込みません */
+  if(hasNinjaTag || !ADSENSE_CLIENT_ID || !ADSENSE_SLOT_ID) return;
 
   /* 固定サイズのみ：PCは728×90、スマホは320×50。表示前に高さを確保してずれを防ぎます */
   var wide = window.innerWidth >= 760;
@@ -1927,7 +1974,7 @@ var ADSENSE_SLOT_ID = "";
   ins.setAttribute("data-ad-client", ADSENSE_CLIENT_ID);
   ins.setAttribute("data-ad-slot", ADSENSE_SLOT_ID);
   area.appendChild(ins);
-  area.hidden = false;
+  area.classList.add("ad-on");
 
   var s = document.createElement("script");
   s.async = true;
