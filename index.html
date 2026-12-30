@@ -641,6 +641,20 @@ var DOOM = {name:"ドクター・ドゥーム",pattern:"c36",tag:"12月新ツム
    既存の報酬プラスツムと同じくイベント分類で全ツムにだけ登録します */
 var ANNIV_STITCH = {name:"運転士スティッチ",pattern:"c32",tag:"12月新ツム"};
 var ANNIV_MICKEY = {name:"車掌ミッキー＋",pattern:"x1_1_1_1_2_2",tag:"イベント"};
+/* 2026年12月30日11:00〜12月31日23:59の大みそかセレクトBOXです。全10種とも
+   既存カタログのツムのため、全ツムの総数（777種類）は変わりません。
+   バナー画像は左メニューだけに表示し、BOX画面の上部には出しません */
+var OMISOKA_ID="select-2026-12-omisoka";
+var OMISOKA_NAMES=["エルサ＆サラマンダー","変身の達人マウイ","マジカルステッキデイジー(変身)",
+  "イサベラ","緑炎の魔獣マレフィセントドラゴン","フォーキー","ストリートスタイルスティッチ",
+  "アーシャ","キャベツミッキー(チャーム)","スミー"];
+var OMISOKA_BANNER="data:image/webp;base64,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";
+function omisokaBox(){
+  return{id:OMISOKA_ID,name:"大みそかセレクトBOX",kind:"セレクトBOX",size:10,
+    currency:"coin",price:30000,period:"2026/12/30 11:00〜12/31 23:59",builtin:true,
+    thumb:OMISOKA_BANNER,banner:true,
+    items:OMISOKA_NAMES.map(function(n){return{name:n,tag:""};})};
+}
 var PLUS_RESIDENT = ["ミッキー＋","ドナルド＋","アリス＋","ストームトルーパー＋","ライトニング・マックィーン＋","プルート＋","アリエル＋","シンバ＋","クルエラ＋","トレメイン夫人＋","グーフィー＋","ウッディ＋","バズ＋","ラプンツェル＋","デイジー＋","ソラ＋","メイベル＋","マンダロリアン＋","グローグー＋","ラーヤ＋","ジェシー＋","ティンカー・ベル＋","マリー＋","ダンボ＋"]
   .map(function(n){return{name:n,pattern:"c36",tag:"プラス常駐"};});
 /* 全ツム（2026年12月時点・全777種類）です。アプリ内のコレクション画面で「リリース順」にしたときの並び（1ページ8体）で並べています。
@@ -782,14 +796,17 @@ function tsumImgEl(name,className,alt,onFail){
   return im;
 }
 
-/* 開催期間が終わった初期BOX「2026年12月3弾ピック」と
-   「クリスマスセレクトBOX」（2026/12/23 11:00〜12/26 10:59）は、
-   古い自動セーブ／JSONに残っていても読み込み時に取り除きます。
-   idで判定するため、ユーザーが自分で追加したBOX（同じ名前でも）は消えません。
-   あわせて、後から追加された新ツム（ドクター・ドゥーム、運転士スティッチ、
-   車掌ミッキー＋）が古い保存データにも現れるよう補います。
-   所持体数には触れません。車掌ミッキー＋は報酬ツムのため
-   カタログ（全ツム）にだけ補い、プレミアムBOXには入れません */
+/* 開催期間が終わった初期BOX「2026年12月3弾ピック」と「クリスマスセレクトBOX」
+   （12/23 11:00〜12/26 10:59）は、古い自動セーブ／JSONに残っていても読み込み時に
+   取り除きます。idで判定するため、ユーザーが自分で追加したBOX（同じ名前でも）は
+   消えません。ツムの所持体数は全ツム側で共通管理のため、BOXの枠だけが消えます。
+   あわせて、期間限定の大みそかセレクトBOX（12/30 11:00〜12/31 23:59）が
+   無い古い保存データにはそのBOXを補います。既にある場合はバナーだけ
+   欠けていれば補い、ラインナップや出た数は書き換えません。
+   また、後から追加された新ツム（ドクター・ドゥーム、運転士スティッチ、
+   車掌ミッキー＋）が古い保存データにも現れるよう補います。所持体数には
+   触れません。車掌ミッキー＋は報酬ツムのためカタログ（全ツム）にだけ補い、
+   プレミアムBOXには入れません */
 function ensureBuiltinBoxes(target){
   if(!target||!Array.isArray(target.boxes))return false;
   var changed=false;
@@ -820,17 +837,29 @@ function ensureBuiltinBoxes(target){
       });
     }
   });
+  var ENDED_BOX_IDS=["pickup-2026-12-3","select-2026-12-christmas"];
   var before=target.boxes.length;
-  target.boxes=target.boxes.filter(function(b){
-    return b.id!=="pickup-2026-12-3"&&b.id!=="select-2026-12-christmas";
-  });
+  target.boxes=target.boxes.filter(function(b){return ENDED_BOX_IDS.indexOf(b.id)<0;});
   if(target.boxes.length!==before){
     changed=true;
-    if(target===state&&(currentBoxId==="pickup-2026-12-3"||
-        currentBoxId==="select-2026-12-christmas"))
-      currentBoxId=target.boxes.length?target.boxes[0].id:"premium";
     /* 取り除いた結果BOXが無くなった場合は、初期BOXを補います */
     if(!target.boxes.length)target.boxes=initialState().boxes;
+    /* 表示中のBOXが取り除かれた場合は、先頭のBOXへ切り替えます */
+    if(target===state&&ENDED_BOX_IDS.indexOf(currentBoxId)>=0)
+      currentBoxId=target.boxes[0].id;
+  }
+  /* 大みそかセレクトBOXの補完です。所持体数・コイン・追加したBOX・
+     既存BOXの出た数には触れません */
+  var omisoka=null;
+  target.boxes.forEach(function(b){if(b.id===OMISOKA_ID)omisoka=b;});
+  if(!omisoka){
+    var insertAt=target.boxes.length;
+    target.boxes.forEach(function(b,i){if(b.id==="premium-plus")insertAt=i+1;});
+    target.boxes.splice(insertAt,0,omisokaBox());
+    changed=true;
+  }else{
+    if(!omisoka.thumb){omisoka.thumb=OMISOKA_BANNER;changed=true;}
+    if(!omisoka.banner){omisoka.banner=true;changed=true;}
   }
   return changed;
 }
@@ -856,7 +885,8 @@ function initialState(){
        items:byRelease(items(RESIDENT).concat(items(DEC_NEW)).concat(items([DOOM,ANNIV_STITCH])))},
       {id:"premium-plus",name:"プレミアムBOX＋",kind:"プレミアムBOX＋",currency:"medal",price:10000,
        period:"12月のラインナップ28体",builtin:true,
-       items:byRelease(items(DEC_NEW).concat([{name:"アラジン＋",tag:"12月新ツム"},{name:"魔法使いの弟子ミッキー＋",tag:"期間限定"}]).concat(items(PLUS_RESIDENT)))}
+       items:byRelease(items(DEC_NEW).concat([{name:"アラジン＋",tag:"12月新ツム"},{name:"魔法使いの弟子ミッキー＋",tag:"期間限定"}]).concat(items(PLUS_RESIDENT)))},
+      omisokaBox()
     ]
   };
 }
@@ -936,17 +966,19 @@ function currencyName(c){return c==="medal"?"メダル":"コイン";}
 function isPickup(box){return box.kind==="ピックアップガチャ";}
 function isSelect(box){return box.kind==="セレクトBOX";}
 function countOf(it){var n=parseInt(it.count,10);return isNaN(n)||n<1?1:n;}
-/* ピックアップで「出た数」です。BOXのアイテムに持たせるため、
+/* ピックアップとセレクトBOXの「出た数」です。BOXのアイテムに持たせるため、
    自動セーブとJSON書き出し／読み込みにそのまま含まれます。
+   上限はピックアップが入り数、セレクトBOXがスキルMAXまでの総体数です。
    drawnInは、出た数のうち所持体数に反映済みの分です（スキル6済みで
    プレミアムチケット化した分は含みません） */
-function drawnOf(it){var n=parseInt(it.drawn,10);if(isNaN(n)||n<0)n=0;return Math.min(n,countOf(it));}
-function drawnInOf(it){var n=parseInt(it.drawnIn,10);if(isNaN(n)||n<0)n=0;return Math.min(n,drawnOf(it));}
+function drawnCap(box,it){return isPickup(box)?countOf(it):totalOf(it.name);}
+function drawnOf(box,it){var n=parseInt(it.drawn,10);if(isNaN(n)||n<0)n=0;return Math.min(n,drawnCap(box,it));}
+function drawnInOf(box,it){var n=parseInt(it.drawnIn,10);if(isNaN(n)||n<0)n=0;return Math.min(n,drawnOf(box,it));}
 /* 出た数を増減し、増えた分は所持体数にも反映します。
    減らすときはチケット化した分から先に戻し、所持体数は反映済みの分だけ減らします */
-function setDrawn(it,value){
-  var target=Math.max(0,Math.min(countOf(it),value));
-  var cur=drawnOf(it),applied=drawnInOf(it);
+function setDrawn(box,it,value){
+  var target=Math.max(0,Math.min(drawnCap(box,it),value));
+  var cur=drawnOf(box,it),applied=drawnInOf(box,it);
   if(target>cur){
     var room=Math.max(0,totalOf(it.name)-copiesOf(it.name));
     var add=Math.min(target-cur,room);
@@ -1013,10 +1045,10 @@ function boxStats(box){
     total+=t; owned+=c;
     if(c>=t)maxed++; if(c===0)unowned++;
     tickets+=Math.max(0,(t-c)-(c===0?1:0));
-    var n=countOf(it); countTotal+=n;
-    /* ピックアップ用：出た数と、残り（まだ出ていない分）の内訳です。
+    var n=drawnCap(box,it); countTotal+=n;
+    /* ピックアップ・セレクトBOX用：出た数と、残り（まだ出ていない分）の内訳です。
        所持体数には出た分が反映済みのため、有効体数は残りの分だけで数えます */
-    var d=drawnOf(it); drawn+=d; ticketDone+=d-drawnInOf(it);
+    var d=drawnOf(box,it); drawn+=d; ticketDone+=d-drawnInOf(box,it);
     var rem=n-d,eff=Math.min(rem,Math.max(0,t-c));
     effective+=eff; ticketFuture+=rem-eff;
   });
@@ -1326,9 +1358,9 @@ function refreshRow(row,box,it){
   else nextText="次のSLまであと"+(thresholds(name)[sl]-c)+"体です";
   setText(r.meta0,slText+"・"+c+"/"+total+"体");
   if(isPickup(box)){
-    var n=countOf(it), d=drawnOf(it), rem=n-d;
+    var n=countOf(it), d=drawnOf(box,it), rem=n-d;
     var eff=Math.min(rem,Math.max(0,total-c)), wasted=rem-eff;
-    var ticketDone=d-drawnInOf(it);
+    var ticketDone=d-drawnInOf(box,it);
     var after=Math.max(0,total-c-rem);
     setText(r.meta1,"出た"+d+"/"+n+"体・残り有効"+eff+"体"+(wasted>0?"・チケット化"+wasted+"体":""));
     setText(r.meta2,rem===0?(ticketDone>0?"引き切りました（チケット化"+ticketDone+"体）":"引き切りました"):
@@ -1336,16 +1368,17 @@ function refreshRow(row,box,it){
       after>0?"全部引いても残り"+after+"体です":
       wasted>0?"SL"+max+"に届き、余りはチケットになります":
       "引くとSL"+max+"に届きます");
-    if(r.drawnVal){
-      setText(r.drawnVal,d+"/"+n+"体");
-      r.drawnMinus.disabled=d<=0;
-      r.drawnPlus.disabled=d>=n;
-    }
   }else{
     setText(r.meta1,isAll(box)?
       (maxed?"スキルMAX達成済みです":"残り"+(total-c)+"体です"):
       (maxed?"完売に必要な分を達成済みです":"残り"+(total-c)+"体＝"+fmt((total-c)*box.price)+" "+currencyName(box.currency)));
     setText(r.meta2,nextText);
+  }
+  if(r.drawnVal){
+    var cap=drawnCap(box,it), dd=drawnOf(box,it);
+    setText(r.drawnVal,dd+"/"+cap+"体");
+    r.drawnMinus.disabled=dd<=0;
+    r.drawnPlus.disabled=dd>=cap;
   }
   var w=(total?c/total*100:100)+"%";
   if(r.fill.style.width!==w)r.fill.style.width=w;
@@ -1366,11 +1399,11 @@ function setProgress(name,value){
   state.progress[name]=value;
   refreshAfterChange(name);
 }
-/* 完売ボタン：ピックアップは全ツムの出た数を入り数まで満タンにし、
+/* 完売ボタン：ピックアップとセレクトBOXは全ツムの出た数を上限まで満タンにし、
    それ以外のBOXは全ツムをスキルMAX（完売状態）にします */
 function sellOut(box){
   box.items.forEach(function(it){
-    if(isPickup(box))setDrawn(it,countOf(it));
+    if(isPickup(box)||isSelect(box))setDrawn(box,it,drawnCap(box,it));
     else state.progress[it.name]=totalOf(it.name);
   });
   Array.prototype.forEach.call($("tsumList").children,function(row){
@@ -1449,20 +1482,20 @@ function tsumRow(box,it){
   stepper.appendChild(minus); stepper.appendChild(input); stepper.appendChild(plus);
   controls.appendChild(stepper);
   var drawnRefs={};
-  if(isPickup(box)){
+  if(isPickup(box)||isSelect(box)){
     /* 出た数カウント：引いて出るたびに＋を押すと、所持体数にも1体ずつ反映されます */
     var dstep=document.createElement("div"); dstep.className="stepper drawnstep";
     var dlabel=document.createElement("span"); dlabel.className="dlabel"; dlabel.textContent="出た数";
     var dminus=document.createElement("button"); dminus.type="button"; dminus.textContent="−";
     dminus.setAttribute("aria-label",name+"の出た数を1体減らす");
     dminus.addEventListener("click",function(){
-      setDrawn(it,drawnOf(it)-1); refreshAfterChange(name);
+      setDrawn(box,it,drawnOf(box,it)-1); refreshAfterChange(name);
     });
     var dval=document.createElement("span"); dval.className="dval";
     var dplus=document.createElement("button"); dplus.type="button"; dplus.textContent="＋";
     dplus.setAttribute("aria-label",name+"の出た数を1体増やす");
     dplus.addEventListener("click",function(){
-      setDrawn(it,drawnOf(it)+1); refreshAfterChange(name);
+      setDrawn(box,it,drawnOf(box,it)+1); refreshAfterChange(name);
     });
     dstep.appendChild(dlabel); dstep.appendChild(dminus);
     dstep.appendChild(dval); dstep.appendChild(dplus);
