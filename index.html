@@ -95,7 +95,13 @@
   .chip.blue{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
   .chip.green{background:var(--green-soft);border-color:transparent;color:var(--green)}
   .chip.amber{background:var(--amber-soft);border-color:transparent;color:var(--amber)}
-  .notice{background:var(--amber-soft);border-radius:var(--radius);padding:12px 16px;margin:0 0 18px;font-weight:600}
+  /* 開いたときに出るお知らせ（アラート風）。OKを押すまで閉じません */
+  #noticeDialog{width:min(420px,calc(100vw - 32px))}
+  #noticeDialog .dlg{padding:24px 24px 20px}
+  #noticeDialog h2{font-size:1.15rem;margin:0 0 10px}
+  #noticeDialog p{margin:0;font-size:1rem;line-height:1.7}
+  #noticeDialog .actions{position:static;padding:0;margin-top:22px}
+  #noticeOk{min-width:120px;min-height:44px;padding:10px 28px;font-size:1rem}
   .period{color:var(--sub);font-size:.92rem;margin:6px 0 0}
   .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 14px}
   .card{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;background:#fff}
@@ -366,7 +372,6 @@
   </aside>
 
   <main>
-    <p class="notice">三が日セレクトボックスについては、開催から10〜30分ほどで追加します。</p>
     <div class="head">
       <h1 id="boxTitle"></h1>
       <span class="chip blue" id="boxKind"></span>
@@ -578,6 +583,16 @@
     </div>
     <div class="actions">
       <button class="btn primary" type="button" id="privacyClose">閉じる</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="noticeDialog" role="alertdialog" aria-labelledby="noticeTitle" aria-describedby="noticeText">
+  <div class="dlg">
+    <h2 id="noticeTitle">お知らせ</h2>
+    <p id="noticeText">三が日セレクトボックスについては、開催から10〜30分ほどで追加します。</p>
+    <div class="actions">
+      <button class="btn primary" type="button" id="noticeOk" autofocus>OK</button>
     </div>
   </div>
 </dialog>
@@ -1956,6 +1971,17 @@ var ADSENSE_CLIENT_ID = "";
 var ADSENSE_SLOT_ID = "";
 
 (function(){
+  /* 開いたときにお知らせをアラート風に出し、OKで閉じます */
+  var notice = document.getElementById("noticeDialog");
+  if(notice && typeof notice.showModal === "function"){
+    var noticeOk = document.getElementById("noticeOk");
+    if(noticeOk) noticeOk.addEventListener("click", function(){ notice.close(); });
+    try{
+      notice.showModal();
+      if(noticeOk) noticeOk.focus();
+    }catch(e){}
+  }
+
   /* プライバシーポリシーの開閉 */
   var dlg = document.getElementById("privacyDialog");
   if(dlg){
